@@ -54,7 +54,6 @@ export default function LayoutEntrada({ children, slogan = 'Estude hoje. Lembre 
         <ScrollView
           contentContainerStyle={styles.celularConteudo}
           keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
         >
           <View style={{ alignItems: 'center', marginBottom: espaco.xl }}>
             <Logo variante="vertical" tamanho={96} tamanhoTexto={36} />

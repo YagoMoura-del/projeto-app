@@ -81,7 +81,6 @@ export function Tela({ children, rolar = false, style, refreshControl, edges = [
             contentContainerStyle={styles.rolagem}
             refreshControl={refreshControl}
             keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
           >
             {conteudo}
           </ScrollView>
