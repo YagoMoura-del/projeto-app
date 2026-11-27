@@ -1,0 +1,45 @@
+/**
+ * Layout raiz: provedores globais.
+ * A proteção de rotas fica nos layouts dos grupos:
+ * - (app)/_layout  → sem sessão, redireciona para /login
+ * - (auth)/_layout → com sessão, redireciona para / (Hoje)
+ */
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import { supabaseConfigurado } from '@/lib/supabase';
+import { Carregando } from '@/components/ui';
+import ConfiguracaoAusente from '@/components/ConfiguracaoAusente';
+
+function Navegacao() {
+  const { carregando } = useAuth();
+  if (carregando) return <Carregando mensagem="Abrindo o RevisãoTech..." />;
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(app)" />
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="privacidade" />
+      <Stack.Screen name="redefinir-senha" />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="dark" />
+      {supabaseConfigurado ? (
+        <ToastProvider>
+          <AuthProvider>
+            <Navegacao />
+          </AuthProvider>
+        </ToastProvider>
+      ) : (
+        <ConfiguracaoAusente />
+      )}
+    </SafeAreaProvider>
+  );
+}

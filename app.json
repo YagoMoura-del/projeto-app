@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "RevisãoTech",
+    "slug": "revisaotech",
+    "scheme": "revisaotech",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "br.com.revisaotech"
+    },
+    "android": {
+      "package": "br.com.revisaotech",
+      "adaptiveIcon": {
+        "backgroundColor": "#EEEBFE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "RevisãoTech — Estude melhor. Conquiste mais.",
+      "shortName": "RevisãoTech",
+      "lang": "pt-BR",
+      "themeColor": "#3B2BB3",
+      "backgroundColor": "#F4F2FE"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

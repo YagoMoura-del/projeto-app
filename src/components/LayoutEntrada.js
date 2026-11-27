@@ -1,0 +1,73 @@
+/**
+ * Moldura das telas de login, cadastro e recuperação de senha.
+ * - Desktop: painel da marca à esquerda (lavanda) + formulário à direita.
+ * - Celular: logo grande no topo, formulário abaixo e ondas no rodapé.
+ */
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Logo from '@/components/Logo';
+import { Brilho, Ondas } from '@/components/Ilustracao';
+import { useDesktop } from '@/components/ui';
+import { cores, espaco } from '@/theme';
+
+function FundoLavanda() {
+  return (
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+      <Defs>
+        <LinearGradient id="lav" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor="#F6F4FF" />
+          <Stop offset="1" stopColor="#E3DDFC" />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill="url(#lav)" />
+    </Svg>
+  );
+}
+
+export default function LayoutEntrada({ children, slogan = 'Estude hoje. Lembre por mais tempo.' }) {
+  const desktop = useDesktop();
+
+  if (desktop) {
+    return (
+      <View style={styles.desktop}>
+        <View style={styles.painelMarca}>
+          <FundoLavanda />
+          <Brilho tamanho={22} style={{ position: 'absolute', top: '16%', left: '14%' }} />
+          <Brilho tamanho={14} style={{ position: 'absolute', top: '26%', right: '18%' }} />
+          <Logo variante="vertical" tamanho={150} tamanhoTexto={56} />
+          <Text style={styles.slogan}>{slogan}</Text>
+          <Ondas altura={200} style={styles.ondas} intensidade={0.9} />
+        </View>
+        <ScrollView style={styles.painelForm} contentContainerStyle={styles.painelFormConteudo} keyboardShouldPersistTaps="handled">
+          <View style={{ width: '100%', maxWidth: 440 }}>{children}</View>
+        </ScrollView>
+      </View>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.celular} edges={['top', 'bottom']}>
+      <FundoLavanda />
+      <Ondas altura={150} style={styles.ondas} intensidade={0.7} />
+      <ScrollView contentContainerStyle={styles.celularConteudo} keyboardShouldPersistTaps="handled">
+        <View style={{ alignItems: 'center', marginBottom: espaco.xl }}>
+          <Logo variante="vertical" tamanho={96} tamanhoTexto={36} />
+          <Text style={[styles.slogan, { fontSize: 17, marginTop: espaco.sm }]}>Organize seus estudos e{'\n'}acompanhe seu progresso.</Text>
+        </View>
+        <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>{children}</View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  desktop: { flex: 1, flexDirection: 'row', backgroundColor: cores.superficie },
+  painelMarca: { flex: 1.1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', paddingBottom: 80 },
+  slogan: { fontSize: 22, color: cores.textoSecundario, textAlign: 'center', marginTop: espaco.lg, lineHeight: 30 },
+  ondas: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  painelForm: { flex: 1, backgroundColor: cores.superficie },
+  painelFormConteudo: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: espaco.xxl * 1.5 },
+  celular: { flex: 1, backgroundColor: cores.fundo },
+  celularConteudo: { flexGrow: 1, justifyContent: 'center', padding: espaco.xl, paddingBottom: 120 },
+});
