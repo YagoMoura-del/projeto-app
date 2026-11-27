@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import Logo from '@/components/Logo';
 import { Brilho, Ondas } from '@/components/Ilustracao';
-import { useDesktop } from '@/components/ui';
+import { EvitarTeclado, useDesktop } from '@/components/ui';
 import { cores, espaco } from '@/theme';
 
 function FundoLavanda() {
@@ -50,13 +50,19 @@ export default function LayoutEntrada({ children, slogan = 'Estude hoje. Lembre 
     <SafeAreaView style={styles.celular} edges={['top', 'bottom']}>
       <FundoLavanda />
       <Ondas altura={150} style={styles.ondas} intensidade={0.7} />
-      <ScrollView contentContainerStyle={styles.celularConteudo} keyboardShouldPersistTaps="handled">
-        <View style={{ alignItems: 'center', marginBottom: espaco.xl }}>
-          <Logo variante="vertical" tamanho={96} tamanhoTexto={36} />
-          <Text style={[styles.slogan, { fontSize: 17, marginTop: espaco.sm }]}>Organize seus estudos e{'\n'}acompanhe seu progresso.</Text>
-        </View>
-        <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>{children}</View>
-      </ScrollView>
+      <EvitarTeclado>
+        <ScrollView
+          contentContainerStyle={styles.celularConteudo}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
+          <View style={{ alignItems: 'center', marginBottom: espaco.xl }}>
+            <Logo variante="vertical" tamanho={96} tamanhoTexto={36} />
+            <Text style={[styles.slogan, { fontSize: 17, marginTop: espaco.sm }]}>Organize seus estudos e{'\n'}acompanhe seu progresso.</Text>
+          </View>
+          <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>{children}</View>
+        </ScrollView>
+      </EvitarTeclado>
     </SafeAreaView>
   );
 }

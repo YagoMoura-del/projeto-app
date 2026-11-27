@@ -3,7 +3,7 @@
  * (consentimento LGPD) e contador numérico (configuração do Pomodoro).
  */
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { deDataBR, hojeISO, mascararDataBR, paraDataBR, somarDias } from '@/lib/datas';
 import { cores, espaco, raio } from '@/theme';
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     backgroundColor: cores.superficie,
   },
-  input: { flex: 1, fontSize: 16, color: cores.texto, outlineStyle: 'none' },
+  input: { flex: 1, fontSize: 16, color: cores.texto, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : null) },
   erro: { color: cores.perigo, fontSize: 13, marginTop: 4 },
   caixaLinha: { flexDirection: 'row', gap: espaco.md, alignItems: 'flex-start' },
   caixa: {

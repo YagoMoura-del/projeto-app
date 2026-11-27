@@ -44,6 +44,21 @@ export function useDesktop() {
 /* -------------------------------------------------------------------------- */
 
 /** Container de tela: área segura + largura máxima centralizada (RNF02). */
+/**
+ * Empurra o conteúdo para cima quando o teclado abre (celular).
+ * Necessário porque no Android "edge-to-edge" (padrão no Expo atual) a
+ * janela não encolhe sozinha com o teclado: sem isso, o teclado cobre os
+ * campos e a tela "pula" ao tocar para digitar. No navegador não faz nada.
+ */
+export function EvitarTeclado({ children, style }) {
+  if (Platform.OS === 'web') return <View style={[{ flex: 1 }, style]}>{children}</View>;
+  return (
+    <KeyboardAvoidingView behavior="padding" style={[{ flex: 1 }, style]}>
+      {children}
+    </KeyboardAvoidingView>
+  );
+}
+
 export function Tela({ children, rolar = false, style, refreshControl, edges = ['top'], fundo }) {
   const desktop = useDesktop();
   const conteudo = (
@@ -60,13 +75,20 @@ export function Tela({ children, rolar = false, style, refreshControl, edges = [
   );
   return (
     <SafeAreaView style={[styles.tela, fundo && { backgroundColor: fundo }]} edges={edges}>
-      {rolar ? (
-        <ScrollView contentContainerStyle={styles.rolagem} refreshControl={refreshControl} keyboardShouldPersistTaps="handled">
-          {conteudo}
-        </ScrollView>
-      ) : (
-        conteudo
-      )}
+      <EvitarTeclado>
+        {rolar ? (
+          <ScrollView
+            contentContainerStyle={styles.rolagem}
+            refreshControl={refreshControl}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+          >
+            {conteudo}
+          </ScrollView>
+        ) : (
+          conteudo
+        )}
+      </EvitarTeclado>
     </SafeAreaView>
   );
 }
@@ -557,7 +579,7 @@ export function Folha({ visivel, aoFechar, titulo, children }) {
   return (
     <Modal visible={visivel} transparent animationType="fade" onRequestClose={aoFechar}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'web' ? undefined : 'padding'}
         style={[styles.modalFundo, { justifyContent: desktop ? 'center' : 'flex-end' }]}
       >
         <Pressable style={StyleSheet.absoluteFill} onPress={aoFechar} accessibilityLabel="Fechar" />
@@ -635,7 +657,8 @@ const styles = StyleSheet.create({
     minHeight: 52,
   },
   campoFocado: { borderColor: cores.primariaMedia, shadowColor: cores.primaria, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
-  input: { flex: 1, fontSize: 16, color: cores.texto, paddingVertical: 13, outlineStyle: 'none' },
+  // outlineStyle só existe no navegador: no Android/iOS o valor 'none' é inválido.
+  input: { flex: 1, fontSize: 16, color: cores.texto, paddingVertical: 13, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : null) },
   erroCampo: { color: cores.perigo, fontSize: 13, marginTop: 4 },
   opcao: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, paddingVertical: 13, paddingHorizontal: espaco.md, borderRadius: raio.sm },
   opcaoTexto: { flex: 1, fontSize: 15, color: cores.texto, fontWeight: '600' },
