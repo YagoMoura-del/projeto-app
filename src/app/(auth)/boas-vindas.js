@@ -3,10 +3,10 @@
  * - Desktop: página de apresentação (hero + funcionalidades + benefícios).
  * - Celular: tela de abertura com a marca, que segue para o login.
  */
-import { useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import Logo from '@/components/Logo';
@@ -42,10 +42,15 @@ function Fundo() {
 }
 
 function Abertura() {
-  useEffect(() => {
-    const t = setTimeout(() => router.replace('/login'), 2200);
-    return () => clearTimeout(t);
-  }, []);
+  // O cronômetro só roda enquanto a abertura está NA FRENTE. Antes ele
+  // continuava valendo com a tela escondida na pilha e jogava o usuário
+  // para o login no meio do cadastro (o campo "sumia" ao digitar).
+  useFocusEffect(
+    useCallback(() => {
+      const t = setTimeout(() => router.replace('/login'), 2200);
+      return () => clearTimeout(t);
+    }, [])
+  );
   return (
     <Pressable style={{ flex: 1 }} onPress={() => router.replace('/login')} accessibilityRole="button" accessibilityLabel="Continuar para o login">
       <SafeAreaView style={styles.abertura}>

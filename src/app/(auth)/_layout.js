@@ -1,8 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 
-export const unstable_settings = { initialRouteName: 'boas-vindas' };
-
 export default function AuthLayout() {
   const { session } = useAuth();
   // Já logado? Vai direto para a tela inicial.
