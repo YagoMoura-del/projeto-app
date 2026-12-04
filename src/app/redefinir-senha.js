@@ -6,10 +6,10 @@
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
-import { Aviso, Botao, Campo } from '@/components/ui';
+import { Aviso, AvisoErro, Botao, Campo } from '@/components/ui';
 import LayoutEntrada from '@/components/LayoutEntrada';
 import { useAuth } from '@/contexts/AuthContext';
-import { mensagemDeErro } from '@/lib/erros';
+import { explicarErro } from '@/lib/erros';
 import { cores, espaco } from '@/theme';
 
 export default function RedefinirSenha() {
@@ -17,7 +17,7 @@ export default function RedefinirSenha() {
   const [senha, setSenha] = useState('');
   const [confirmacao, setConfirmacao] = useState('');
   const [erros, setErros] = useState({});
-  const [erroGeral, setErroGeral] = useState('');
+  const [erroGeral, setErroGeral] = useState(null);
   const [salvando, setSalvando] = useState(false);
 
   async function salvar() {
@@ -31,7 +31,7 @@ export default function RedefinirSenha() {
       await redefinirSenha(senha);
       router.replace('/');
     } catch (err) {
-      setErroGeral(mensagemDeErro(err));
+      setErroGeral(await explicarErro(err));
     } finally {
       setSalvando(false);
     }
@@ -48,7 +48,7 @@ export default function RedefinirSenha() {
       ) : (
         <>
           <Text style={styles.subtitulo}>Escolha uma senha nova para a conta {session.user.email}.</Text>
-          {erroGeral ? <Aviso>{erroGeral}</Aviso> : null}
+          <AvisoErro erro={erroGeral} />
           <Campo icone="lock-closed-outline" placeholder="Nova senha" value={senha} onChangeText={setSenha} senha autoComplete="new-password" erro={erros.senha} />
           <Campo icone="shield-checkmark-outline" placeholder="Confirmar nova senha" value={confirmacao} onChangeText={setConfirmacao} senha autoComplete="new-password" erro={erros.confirmacao} onSubmitEditing={salvar} />
           <Botao titulo="Salvar nova senha" iconeDireita="arrow-forward" onPress={salvar} carregando={salvando} />

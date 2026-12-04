@@ -5,7 +5,7 @@
  */
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { mensagemDeErro } from '@/lib/erros';
+import { explicarErro, formatarErro } from '@/lib/erros';
 
 export function useDados(buscar, dependencias = []) {
   const [dados, setDados] = useState(null);
@@ -25,7 +25,7 @@ export function useDados(buscar, dependencias = []) {
         setDados(await executar());
         jaCarregou.current = true;
       } catch (e) {
-        setErro(mensagemDeErro(e));
+        setErro(formatarErro(await explicarErro(e)));
       } finally {
         setCarregando(false);
         setAtualizando(false);

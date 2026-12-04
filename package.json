@@ -23,6 +23,7 @@
   },
   "scripts": {
     "start": "node scripts/supabase-env.js expo start",
+    "celular": "node scripts/supabase-env.js expo start --port 8090 --clear",
     "android": "node scripts/supabase-env.js expo start --android",
     "ios": "node scripts/supabase-env.js expo start --ios",
     "web": "node scripts/supabase-env.js expo start --web",

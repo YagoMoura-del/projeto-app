@@ -2,10 +2,10 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
-import { Aviso, Botao, Campo, useDesktop } from '@/components/ui';
+import { AvisoErro, Botao, Campo, useDesktop } from '@/components/ui';
 import LayoutEntrada from '@/components/LayoutEntrada';
 import { useAuth } from '@/contexts/AuthContext';
-import { mensagemDeErro } from '@/lib/erros';
+import { explicarErro } from '@/lib/erros';
 import { cores, espaco } from '@/theme';
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -16,7 +16,7 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [erros, setErros] = useState({});
-  const [erroGeral, setErroGeral] = useState('');
+  const [erroGeral, setErroGeral] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
   async function aoEntrar() {
@@ -24,7 +24,7 @@ export default function Login() {
     if (!EMAIL_VALIDO.test(email.trim())) novosErros.email = 'Digite um e-mail válido.';
     if (!senha) novosErros.senha = 'Digite sua senha.';
     setErros(novosErros);
-    setErroGeral('');
+    setErroGeral(null);
     if (Object.keys(novosErros).length) return;
 
     setEnviando(true);
@@ -32,7 +32,7 @@ export default function Login() {
       await entrar(email, senha);
       // O redirecionamento é automático (Redirect nos layouts dos grupos).
     } catch (e) {
-      setErroGeral(mensagemDeErro(e));
+      setErroGeral(await explicarErro(e));
     } finally {
       setEnviando(false);
     }
@@ -76,7 +76,7 @@ export default function Login() {
       <LayoutEntrada>
         <Text style={styles.titulo}>Bem-vindo de volta!</Text>
         <Text style={styles.subtitulo}>Entre na sua conta para continuar seus estudos.</Text>
-        {erroGeral ? <Aviso>{erroGeral}</Aviso> : null}
+        <AvisoErro erro={erroGeral} />
         {campos}
         <Botao titulo="Entrar" iconeDireita="arrow-forward" onPress={aoEntrar} carregando={enviando} style={{ marginTop: espaco.xl }} />
         <View style={styles.rodape}>
@@ -91,7 +91,7 @@ export default function Login() {
 
   return (
     <LayoutEntrada>
-      {erroGeral ? <Aviso>{erroGeral}</Aviso> : null}
+      <AvisoErro erro={erroGeral} />
       <Botao titulo="Entrar" icone="person" onPress={aoEntrar} carregando={enviando} grande />
       <Botao titulo="Criar conta" icone="add" variante="contorno" grande onPress={() => router.push('/cadastro')} style={{ marginTop: espaco.md }} />
       <View style={styles.divisor}>

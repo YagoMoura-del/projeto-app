@@ -12,6 +12,7 @@ import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
+import { configurarServidor } from '@/lib/erros';
 
 // Aceita a chave "anon" (formato antigo) ou a "publishable" (sb_publishable_...,
 // formato novo criado pela integração da Vercel). As duas são públicas.
@@ -23,6 +24,21 @@ const supabaseAnonKey =
 /** Permite mostrar uma tela de diagnóstico em vez de "tela branca". */
 export const supabaseConfigurado = Boolean(supabaseUrl && supabaseAnonKey);
 
+// O diagnóstico de conexão (lib/erros.js) precisa saber onde está o servidor.
+configurarServidor({ url: supabaseUrl, chave: supabaseAnonKey });
+
+/**
+ * fetch com limite de tempo: se o servidor não responder em 20 s, a
+ * requisição é cancelada e o app mostra "O servidor demorou demais"
+ * (em vez de ficar carregando para sempre).
+ */
+function fetchComTempo(url, opcoes = {}) {
+  if (typeof AbortController === 'undefined' || opcoes.signal) return fetch(url, opcoes);
+  const controle = new AbortController();
+  const id = setTimeout(() => controle.abort(), 20000);
+  return fetch(url, { ...opcoes, signal: controle.signal }).finally(() => clearTimeout(id));
+}
+
 export const supabase = supabaseConfigurado
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
@@ -32,6 +48,7 @@ export const supabase = supabaseConfigurado
         persistSession: true, // RF01: sessão continua após fechar o app
         detectSessionInUrl: Platform.OS === 'web', // link de confirmação de e-mail
       },
+      global: { fetch: fetchComTempo },
     })
   : null;
 

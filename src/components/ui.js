@@ -507,17 +507,46 @@ export function EstadoErro({ mensagem, aoTentarNovamente }) {
   );
 }
 
-export function Aviso({ tipo = 'erro', children }) {
+export function Aviso({ tipo = 'erro', titulo, codigo, icone, children }) {
   const paleta = {
     erro: [cores.perigoClaro, cores.perigo, 'alert-circle'],
     sucesso: [cores.sucessoClaro, cores.sucesso, 'checkmark-circle'],
     info: [cores.primariaClara, cores.primaria, 'information-circle'],
   }[tipo];
   return (
-    <View style={[styles.aviso, { backgroundColor: paleta[0] }]} accessibilityRole="alert">
-      <Ionicons name={paleta[2]} size={18} color={paleta[1]} />
-      <Text style={{ flex: 1, color: paleta[1], fontSize: 14, fontWeight: '600' }}>{children}</Text>
+    <View style={[styles.aviso, { backgroundColor: paleta[0] }, titulo && { alignItems: 'flex-start' }]} accessibilityRole="alert">
+      <Ionicons name={icone || paleta[2]} size={titulo ? 20 : 18} color={paleta[1]} style={titulo && { marginTop: 1 }} />
+      <View style={{ flex: 1 }}>
+        {titulo ? <Text style={{ color: paleta[1], fontSize: 15, fontWeight: '800', marginBottom: 2 }}>{titulo}</Text> : null}
+        <Text style={{ color: paleta[1], fontSize: 14, fontWeight: titulo ? '500' : '600', lineHeight: 20 }}>{children}</Text>
+        {codigo ? (
+          <Text style={{ color: paleta[1], opacity: 0.75, fontSize: 12, marginTop: 6, fontWeight: '700' }} selectable>
+            Código do erro: {codigo}
+          </Text>
+        ) : null}
+      </View>
     </View>
+  );
+}
+
+const ICONE_POR_TIPO = {
+  login: 'key-outline',
+  conta: 'person-circle-outline',
+  limite: 'time-outline',
+  sessao: 'log-in-outline',
+  conexao: 'wifi-outline',
+  servidor: 'cloud-offline-outline',
+  configuracao: 'construct-outline',
+  dados: 'document-text-outline',
+};
+
+/** Aviso a partir de um erro já explicado por lib/erros (título, mensagem e código). */
+export function AvisoErro({ erro }) {
+  if (!erro) return null;
+  return (
+    <Aviso titulo={erro.titulo} codigo={erro.codigo} icone={ICONE_POR_TIPO[erro.tipo]}>
+      {erro.mensagem}
+    </Aviso>
   );
 }
 
@@ -655,7 +684,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: espaco.lg,
     minHeight: 52,
   },
-  campoFocado: { borderColor: cores.primariaMedia, shadowColor: cores.primaria, shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 0 } },
+  // No foco, no celular muda SÓ a cor da borda. Ligar/desligar sombra no foco
+  // fazia o Android (nova arquitetura) reconstruir a caixa e o campo perdia o
+  // foco na hora, que pulava para o campo vizinho sem parar (ninguém conseguia
+  // digitar). Na web a sombra não causa isso e continua.
+  campoFocado: {
+    borderColor: cores.primariaMedia,
+    ...(Platform.OS === 'web' ? { boxShadow: '0 0 8px rgba(59, 43, 179, 0.12)' } : null),
+  },
   // outlineStyle só existe no navegador: no Android/iOS o valor 'none' é inválido.
   input: { flex: 1, fontSize: 16, color: cores.texto, paddingVertical: 13, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : null) },
   erroCampo: { color: cores.perigo, fontSize: 13, marginTop: 4 },

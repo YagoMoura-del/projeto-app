@@ -2,11 +2,11 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
-import { Aviso, Botao, Campo } from '@/components/ui';
+import { Aviso, AvisoErro, Botao, Campo } from '@/components/ui';
 import { CaixaSelecao } from '@/components/campos';
 import LayoutEntrada from '@/components/LayoutEntrada';
 import { useAuth } from '@/contexts/AuthContext';
-import { mensagemDeErro } from '@/lib/erros';
+import { explicarErro } from '@/lib/erros';
 import { cores, espaco } from '@/theme';
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -15,7 +15,7 @@ export default function Cadastro() {
   const { cadastrar } = useAuth();
   const [form, setForm] = useState({ nome: '', email: '', senha: '', confirmacao: '', aceite: false });
   const [erros, setErros] = useState({});
-  const [erroGeral, setErroGeral] = useState('');
+  const [erroGeral, setErroGeral] = useState(null);
   const [confirmacaoEnviada, setConfirmacaoEnviada] = useState(false);
   const [enviando, setEnviando] = useState(false);
 
@@ -33,14 +33,14 @@ export default function Cadastro() {
   }
 
   async function aoCadastrar() {
-    setErroGeral('');
+    setErroGeral(null);
     if (!validar()) return;
     setEnviando(true);
     try {
       const { precisaConfirmar } = await cadastrar(form.nome, form.email, form.senha);
       if (precisaConfirmar) setConfirmacaoEnviada(true);
     } catch (e) {
-      setErroGeral(mensagemDeErro(e));
+      setErroGeral(await explicarErro(e));
     } finally {
       setEnviando(false);
     }
@@ -61,7 +61,7 @@ export default function Cadastro() {
     <LayoutEntrada slogan="Estude melhor. Conquiste mais.">
       <Text style={styles.titulo}>Criar conta</Text>
       <Text style={styles.subtitulo}>Monte seu cronograma de revisões em minutos.</Text>
-      {erroGeral ? <Aviso>{erroGeral}</Aviso> : null}
+      <AvisoErro erro={erroGeral} />
       <Campo icone="person-outline" placeholder="Nome" value={form.nome} onChangeText={alterar('nome')} erro={erros.nome} autoComplete="name" />
       <Campo
         icone="mail-outline"

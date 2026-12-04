@@ -2,10 +2,10 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
-import { Aviso, Botao, Campo } from '@/components/ui';
+import { Aviso, AvisoErro, Botao, Campo } from '@/components/ui';
 import LayoutEntrada from '@/components/LayoutEntrada';
 import { useAuth } from '@/contexts/AuthContext';
-import { mensagemDeErro } from '@/lib/erros';
+import { explicarErro } from '@/lib/erros';
 import { cores, espaco } from '@/theme';
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,18 +14,20 @@ export default function RecuperarSenha() {
   const { recuperarSenha } = useAuth();
   const [email, setEmail] = useState('');
   const [erro, setErro] = useState('');
+  const [erroGeral, setErroGeral] = useState(null);
   const [enviado, setEnviado] = useState(false);
   const [enviando, setEnviando] = useState(false);
 
   async function enviar() {
     if (!EMAIL_VALIDO.test(email.trim())) return setErro('Digite um e-mail válido.');
     setErro('');
+    setErroGeral(null);
     setEnviando(true);
     try {
       await recuperarSenha(email);
       setEnviado(true);
     } catch (e) {
-      setErro(mensagemDeErro(e));
+      setErroGeral(await explicarErro(e));
     } finally {
       setEnviando(false);
     }
@@ -39,6 +41,7 @@ export default function RecuperarSenha() {
         <Aviso tipo="sucesso">Se existir uma conta com {email.trim()}, o link chega em instantes. Confira também o spam.</Aviso>
       ) : (
         <>
+          <AvisoErro erro={erroGeral} />
           <Campo icone="mail-outline" placeholder="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" erro={erro} onSubmitEditing={enviar} />
           <Botao titulo="Enviar link" iconeDireita="arrow-forward" onPress={enviar} carregando={enviando} />
         </>

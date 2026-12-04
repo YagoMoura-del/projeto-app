@@ -110,10 +110,10 @@ describe('RF10 — métricas, progresso e histórico', () => {
 
 describe('RNF07 — mensagens de erro amigáveis', () => {
   test('traduz erros comuns', () => {
-    expect(mensagemDeErro({ message: 'Invalid login credentials' })).toBe('E-mail ou senha incorretos.');
-    expect(mensagemDeErro({ message: 'User already registered' })).toMatch(/já possui uma conta/);
-    expect(mensagemDeErro(new TypeError('Failed to fetch'))).toMatch(/Sem conexão/);
+    expect(mensagemDeErro({ message: 'Invalid login credentials' })).toMatch(/^E-mail ou senha incorretos\..*\(código AUTH-01\)$/);
+    expect(mensagemDeErro({ message: 'User already registered' })).toMatch(/já tem conta/);
+    expect(mensagemDeErro(new TypeError('Failed to fetch'))).toMatch(/sem internet/);
     expect(mensagemDeErro({ message: 'A data de estudo não pode estar no futuro' })).toMatch(/futuro/);
-    expect(mensagemDeErro({ message: 'xyz' })).toBe('Algo deu errado. Tente novamente.');
+    expect(mensagemDeErro({ message: 'xyz' })).toMatch(/^Algo deu errado\..*\(código ERR-00\)$/);
   });
 });
