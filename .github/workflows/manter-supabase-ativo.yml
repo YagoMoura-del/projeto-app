@@ -1,0 +1,34 @@
+name: Manter Supabase ativo
+
+# O plano grátis do Supabase PAUSA o projeto depois de 7 dias sem uso
+# (aí o app mostra "Servidor do RevisãoTech indisponível — código NET-02").
+# Esta tarefa faz uma consulta leve ao banco a cada 3 dias para evitar isso.
+# Obs.: o GitHub desliga tarefas agendadas depois de 60 dias sem commits no
+# repositório; se isso acontecer, reative em Actions > este workflow.
+
+on:
+  schedule:
+    - cron: '17 11 */3 * *' # a cada 3 dias, 08:17 (horário de Brasília)
+  workflow_dispatch: # permite rodar na mão em Actions > "Run workflow"
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    env:
+      # Valores PÚBLICOS (os mesmos que já vão no app). Nunca coloque aqui a
+      # chave secreta/service_role.
+      SUPABASE_URL: https://rmgayvqrckweomfnucjx.supabase.co
+      SUPABASE_CHAVE: sb_publishable_nmZPxKyTnfyDJ6RDSxq88Q_2ocT9AyO
+    steps:
+      - name: Consulta leve ao banco
+        run: |
+          status=$(curl -s -o resposta.txt -w '%{http_code}' \
+            "$SUPABASE_URL/rest/v1/materias?select=id&limit=1" \
+            -H "apikey: $SUPABASE_CHAVE")
+          echo "HTTP $status"
+          if [ "$status" != "200" ]; then
+            cat resposta.txt; echo
+            echo "::error::Supabase respondeu $status. Se o projeto estiver pausado, reative em supabase.com/dashboard (Resume project)."
+            exit 1
+          fi
+          echo "Supabase ativo ✅"
