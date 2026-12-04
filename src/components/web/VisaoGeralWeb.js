@@ -189,16 +189,18 @@ function Semana({ m }) {
   ];
   const hoje = new Date();
   return (
-    <View style={{ marginTop: 28 }}>
-      <Text style={st.colunaTitulo}>Sua semana</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-        <Text style={st.grande}>{m?.minutosSemana ?? 0}</Text>
-        <Text style={st.grandeUnidade}>min de foco</Text>
+    <Folha style={{ marginTop: 24, padding: 20 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+        <Text style={st.colunaTitulo}>Sua semana</Text>
         {variacao != null && variacao !== 0 ? (
-          <Text style={[st.variacao, { color: variacao > 0 ? web.feito : web.atraso }]}>
+          <Text style={[st.variacao, { color: variacao > 0 ? web.feito : web.atraso, marginLeft: 0 }]}>
             {variacao > 0 ? '+' : ''}{variacao}% que a anterior
           </Text>
         ) : null}
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
+        <Text style={st.grande}>{m?.minutosSemana ?? 0}</Text>
+        <Text style={st.grandeUnidade}>min de foco</Text>
       </View>
       <View style={st.barras} accessibilityLabel={`Minutos de foco nos últimos 7 dias: ${dias.join(', ')}`}>
         {dias.map((v, i) => {
@@ -222,7 +224,7 @@ function Semana({ m }) {
           </View>
         ))}
       </View>
-    </View>
+    </Folha>
   );
 }
 
@@ -247,13 +249,13 @@ export default function VisaoGeralWeb({ nome, painel, metricas, hoje, aoConcluir
         acoes={<BotaoWeb titulo="Registrar estudo" icone="add" onPress={() => router.navigate('/materias')} />}
       />
 
-      <Secao titulo="Agenda de revisões" direita={<Legenda />}>
+      <Secao titulo="Agenda de revisões" direita={<Legenda />} tour="agenda">
         <Agenda dias={metricas?.agenda || []} />
       </Secao>
 
       <View style={st.colunas}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Secao titulo="Para revisar agora" style={{ marginTop: 40 }}>
+          <Secao titulo="Para revisar agora" style={{ marginTop: 40 }} tour="revisar">
             {agora === 0 ? (
               <Folha style={st.vazio}>
                 <Ionicons name="checkmark-done" size={26} color={web.feito} />

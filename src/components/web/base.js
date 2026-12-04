@@ -23,10 +23,10 @@ export const web = criarCores(
     indigoEscuro: '#2A1E8C',
     indigoNevoa: '#ECEAFB',
     sobreIndigo: '#FFFFFF', // texto/ícone em cima do índigo
-    fundo: '#F3F2F9',
+    fundo: '#EEEDF5',
     papel: '#FFFFFF',
-    linha: '#E4E1F0',
-    linhaForte: '#D3CFE6',
+    linha: '#DCD8EB',
+    linhaForte: '#C8C3DE',
     grade: '#EFEDF6',
     trilho: '#ECEAF5',
     hover: '#FAF9FE',
@@ -52,7 +52,7 @@ export const web = criarCores(
     menuAtivo: '#FFFFFF',
     menuAtivoTexto: '#17123F',
     menuBorda: 'transparent',
-    sombra: 'rgba(23,18,63,0.08)',
+    sombra: 'rgba(23,18,63,0.07)',
   },
   {
     tinta: '#EEECFA',
@@ -163,6 +163,7 @@ const CSS_ANIMACOES = `
 [data-linha] { transition: background-color .16s ease; }
 [data-linha]:hover { background-color: var(--rt-w-hover); }
 [data-trilho] { transition: width .9s linear, background-color .3s ease; }
+[data-holofote] { transition: top .4s cubic-bezier(.2,.7,.2,1), left .4s cubic-bezier(.2,.7,.2,1), width .4s cubic-bezier(.2,.7,.2,1), height .4s cubic-bezier(.2,.7,.2,1), opacity .2s ease; }
 input, textarea { transition: border-color .16s ease, box-shadow .16s ease; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -230,9 +231,9 @@ export function Topo({ contexto, titulo, apoio, acoes, voltar, cor }) {
 }
 
 /** Título de seção: texto forte + complemento opcional à direita. */
-export function Secao({ titulo, direita, children, style }) {
+export function Secao({ titulo, direita, children, style, tour }) {
   return (
-    <View style={style}>
+    <View style={style} dataSet={tour ? { tour } : undefined}>
       <View style={s.secaoTopo}>
         <Text style={s.secaoTitulo} accessibilityRole="header">{titulo}</Text>
         {direita}
@@ -243,8 +244,8 @@ export function Secao({ titulo, direita, children, style }) {
 }
 
 /** Superfície branca com linha fina (sem sombra). */
-export function Folha({ children, style }) {
-  return <View style={[s.folha, style]}>{children}</View>;
+export function Folha({ children, style, tour }) {
+  return <View style={[s.folha, style]} dataSet={tour ? { tour } : undefined}>{children}</View>;
 }
 
 /** Botão de texto/ícone discreto (ações de linha). */
@@ -337,7 +338,8 @@ export const s = StyleSheet.create({
   acoes: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   secaoTopo: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14, gap: 12 },
   secaoTitulo: { fontFamily: DISPLAY, fontSize: 21, fontWeight: '700', color: web.tinta, letterSpacing: -0.3 },
-  folha: { backgroundColor: web.papel, borderRadius: 16, borderWidth: 1, borderColor: web.linha },
+  // Moldura dos blocos: borda visível + sombra leve (no escuro a sombra some no fundo)
+  folha: { backgroundColor: web.papel, borderRadius: 16, borderWidth: 1, borderColor: web.linha, shadowColor: web.sombra, shadowOpacity: 1, shadowRadius: 12, shadowOffset: { width: 0, height: 3 } },
   acaoLinha: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 7, borderRadius: 8 },
   acaoLinhaTexto: { fontSize: 14, fontWeight: '600', color: web.tintaSuave },
   botao: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 42, paddingHorizontal: 18, borderRadius: 10, borderWidth: 1 },

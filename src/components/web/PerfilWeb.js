@@ -110,7 +110,7 @@ export default function PerfilWeb({
         </View>
 
         <View style={{ flex: 1, minWidth: 0, gap: 36 }}>
-          <Secao titulo="Preferências">
+          <Secao titulo="Preferências" tour="preferencias">
             <Folha>
               <Linha titulo="Aviso de revisões atrasadas" descricao="Mostra um ponto vermelho no painel quando há revisões atrasadas.">
                 <Interruptor valor={avisos} aoMudar={aoMudarAvisos} rotulo="Aviso de revisões atrasadas" />

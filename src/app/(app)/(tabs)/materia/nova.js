@@ -121,10 +121,12 @@ export default function NovaMateria() {
                 {form.nome.trim() || 'Nome da matéria'}
               </Text>
             </FolhaWeb>
-            <Text style={[styles.previaTitulo, { marginTop: 28 }]}>Revisões de cada tópico</Text>
-            <Text style={styles.previaTexto}>
-              Todo tópico registrado nesta matéria ganha três revisões: 1, 7 e 30 dias depois da data em que você estudou. É o método do RevisãoTech e vale para todas as matérias.
-            </Text>
+            <FolhaWeb style={{ marginTop: 20, padding: 20 }}>
+              <Text style={styles.previaTitulo}>Revisões de cada tópico</Text>
+              <Text style={styles.previaTexto}>
+                Todo tópico registrado nesta matéria ganha três revisões: 1, 7 e 30 dias depois da data em que você estudou. É o método do RevisãoTech e vale para todas as matérias.
+              </Text>
+            </FolhaWeb>
           </View>
         </View>
       </Pagina>

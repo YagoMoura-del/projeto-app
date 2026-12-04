@@ -92,7 +92,7 @@ export default function MateriasWeb({ materias, aoExcluir, formulario }) {
           )}
         </View>
         <View style={st.lateral}>
-          <Secao titulo="Registrar estudo">
+          <Secao titulo="Registrar estudo" tour="registrar">
             <Text style={st.lateralTexto}>O RevisãoTech agenda as revisões de 1, 7 e 30 dias a partir da data do estudo.</Text>
             <Folha style={{ padding: 22 }}>{formulario}</Folha>
           </Secao>

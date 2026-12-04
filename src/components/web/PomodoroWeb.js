@@ -79,7 +79,7 @@ function FocoDeHoje({ atualizarEm }) {
   const deHoje = sessoes.filter((x) => paraDataISO(new Date(x.concluida_em)) === hoje);
   const minutos = deHoje.reduce((t, x) => t + x.minutos_focados, 0);
   return (
-    <View>
+    <Folha style={{ paddingHorizontal: 18, paddingTop: 14, paddingBottom: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
         <Text style={st.grande}>{minutos}</Text>
         <Text style={st.unidade}>min de foco hoje, em {deHoje.length} {deHoje.length === 1 ? 'sessão' : 'sessões'}</Text>
@@ -92,7 +92,7 @@ function FocoDeHoje({ atualizarEm }) {
           <Text style={st.sessaoHora}>{new Date(x.concluida_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</Text>
         </View>
       ))}
-    </View>
+    </Folha>
   );
 }
 
@@ -116,7 +116,7 @@ export default function PomodoroWeb({ aoConfigurar }) {
         acoes={<BotaoWeb titulo="Ajustar tempos" icone="options-outline" variante="secundario" onPress={aoConfigurar} />}
       />
       <View style={st.colunas}>
-        <Folha style={st.relogio}>
+        <Folha style={st.relogio} tour="relogio">
           <Segmentos
             rotulo="Modo do cronômetro"
             valor={p.modo}

@@ -25,7 +25,7 @@ function Numeros({ m }) {
     { valor: String(m.diasSeguidos), rotulo: m.diasSeguidos === 1 ? 'dia seguido estudando' : 'dias seguidos estudando', nota: 'revisão ou foco por dia' },
   ];
   return (
-    <Folha style={st.numeros}>
+    <Folha style={st.numeros} tour="numeros">
       {itens.map((it, i) => (
         <View key={it.rotulo} style={[st.numero, i > 0 && st.numeroDivisor]}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>

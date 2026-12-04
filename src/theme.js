@@ -37,8 +37,8 @@ const CLARO = {
   // Neutros
   fundo: '#F4F2FE',
   superficie: '#FFFFFF',
-  borda: '#E6E2F8',
-  bordaSuave: '#EEEBFB',
+  borda: '#DCD7F2',
+  bordaSuave: '#E4E0F7',
   separador: '#F0EEFB',
   hover: '#FAF9FF',
   trilho: '#ECE9FB',
