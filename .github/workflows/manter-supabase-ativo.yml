@@ -21,14 +21,18 @@ jobs:
       SUPABASE_CHAVE: sb_publishable_nmZPxKyTnfyDJ6RDSxq88Q_2ocT9AyO
     steps:
       - name: Consulta leve ao banco
+        # A chave pública (sem login) NÃO pode ler as tabelas — a RLS/permissões
+        # bloqueiam, como deve ser. Mas quem recusa é o próprio Postgres
+        # (código 42501), então o banco precisou estar ativo para responder:
+        # isso conta como uso e evita a pausa. Projeto pausado responde outra coisa.
         run: |
           status=$(curl -s -o resposta.txt -w '%{http_code}' \
             "$SUPABASE_URL/rest/v1/materias?select=id&limit=1" \
             -H "apikey: $SUPABASE_CHAVE")
-          echo "HTTP $status"
-          if [ "$status" != "200" ]; then
-            cat resposta.txt; echo
+          echo "HTTP $status"; cat resposta.txt; echo
+          if [ "$status" = "200" ] || grep -q '"42501"' resposta.txt; then
+            echo "Banco ativo e respondendo ✅ (segurança RLS funcionando)"
+          else
             echo "::error::Supabase respondeu $status. Se o projeto estiver pausado, reative em supabase.com/dashboard (Resume project)."
             exit 1
           fi
-          echo "Supabase ativo ✅"
