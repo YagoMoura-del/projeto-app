@@ -84,6 +84,7 @@ const POR_CODIGO_SUPABASE = {
   23505: ERROS.DUPLICADO,
   '22P02': ERROS.DADO_INVALIDO,
   PGRST301: ERROS.SESSAO_EXPIRADA,
+  PGRST116: ERROS.VINCULO_QUEBRADO, // item não encontrado (apagado em outro aparelho)
 };
 
 // Plano B: reconhecer pelo texto da mensagem
@@ -110,7 +111,7 @@ const POR_TEXTO = [
 function ehErroDeRede(erro) {
   return (
     erro?.name === 'AuthRetryableFetchError' ||
-    erro?.name === 'TypeError' && /fetch|network/i.test(erro?.message || '') ||
+    (erro?.name === 'TypeError' && /fetch|network/i.test(erro?.message || '')) ||
     erro?.status === 0
   );
 }
@@ -181,7 +182,7 @@ async function comTempo(promessa, ms) {
 export async function diagnosticarConexao() {
   if (!SUPABASE_URL) return ERROS.CONFIG_AUSENTE;
   try {
-    const r = await comTempo(fetch(`${SUPABASE_URL}/auth/v1/health`, { headers: { apikey: SUPABASE_CHAVE } }), 7000);
+    const r = await comTempo(fetch(`${SUPABASE_URL}/auth/v1/health`, { headers: { apikey: SUPABASE_CHAVE } }), 5000);
     if (r.ok) return ERROS.CONEXAO_OSCILOU;
     return { ...ERROS.SERVIDOR_FORA, detalhe: `health ${r.status}` };
   } catch {
@@ -190,7 +191,7 @@ export async function diagnosticarConexao() {
   try {
     await comTempo(
       fetch('https://www.gstatic.com/generate_204', NA_WEB ? { mode: 'no-cors', cache: 'no-store' } : { cache: 'no-store' }),
-      6000
+      4000
     );
     return ERROS.SERVIDOR_FORA;
   } catch {

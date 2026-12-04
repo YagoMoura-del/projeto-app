@@ -4,7 +4,8 @@
  * - (app)/_layout  → sem sessão, redireciona para /login
  * - (auth)/_layout → com sessão, redireciona para / (Hoje)
  */
-import { Stack } from 'expo-router';
+import { useEffect } from 'react';
+import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
@@ -14,7 +15,16 @@ import { Carregando } from '@/components/ui';
 import ConfiguracaoAusente from '@/components/ConfiguracaoAusente';
 
 function Navegacao() {
-  const { carregando } = useAuth();
+  const { carregando, recuperandoSenha, concluirRecuperacao } = useAuth();
+
+  // Veio pelo link "Esqueceu sua senha?": abre direto "Criar nova senha".
+  useEffect(() => {
+    if (!carregando && recuperandoSenha) {
+      concluirRecuperacao();
+      router.replace('/redefinir-senha');
+    }
+  }, [carregando, recuperandoSenha, concluirRecuperacao]);
+
   if (carregando) return <Carregando mensagem="Abrindo o RevisãoTech..." />;
 
   return (

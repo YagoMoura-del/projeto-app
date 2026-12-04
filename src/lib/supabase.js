@@ -24,6 +24,17 @@ const supabaseAnonKey =
 /** Permite mostrar uma tela de diagnóstico em vez de "tela branca". */
 export const supabaseConfigurado = Boolean(supabaseUrl && supabaseAnonKey);
 
+/**
+ * O link de "Esqueceu sua senha?" chega com "type=recovery" no endereço.
+ * Guardamos isso ANTES de o Supabase ler e limpar o endereço, para depois
+ * abrir a tela "Criar nova senha" (e não o painel).
+ */
+export const chegouPorLinkDeRecuperacao =
+  Platform.OS === 'web' &&
+  typeof window !== 'undefined' &&
+  /type=recovery/.test(`${window.location.hash}${window.location.search}`) &&
+  !window.location.pathname.startsWith('/redefinir-senha');
+
 // O diagnóstico de conexão (lib/erros.js) precisa saber onde está o servidor.
 configurarServidor({ url: supabaseUrl, chave: supabaseAnonKey });
 

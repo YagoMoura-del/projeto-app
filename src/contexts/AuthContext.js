@@ -5,28 +5,50 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Platform } from 'react-native';
-import { supabase } from '@/lib/supabase';
+import { chegouPorLinkDeRecuperacao, supabase } from '@/lib/supabase';
 
 const AuthContext = createContext(null);
+
+// Endereço público do site (Vercel). Usado nos links enviados por e-mail
+// quando o pedido vem do app no celular.
+const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL || 'https://projeto-app-mmv2.vercel.app';
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [carregando, setCarregando] = useState(true);
+  // true quando o aluno abriu o link de recuperação de senha do e-mail
+  const [recuperandoSenha, setRecuperandoSenha] = useState(chegouPorLinkDeRecuperacao);
 
   useEffect(() => {
     let ativo = true;
 
     // 1) Recupera a sessão salva (persistência — RF01)
+    // Se a sessão guardada estiver inválida (ex.: o app ficou dias sem abrir,
+    // ou o servidor foi pausado/restaurado), o Supabase devolve "Invalid
+    // Refresh Token". Nesse caso limpamos a sessão local e o aluno só
+    // precisa entrar de novo — em vez de o app ficar com uma sessão quebrada.
     supabase.auth
       .getSession()
-      .then(({ data }) => {
+      .then(async ({ data, error }) => {
+        if (error) {
+          await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+          if (ativo) setSession(null);
+          return;
+        }
         if (ativo) setSession(data.session);
+      })
+      .catch(async () => {
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+        if (ativo) setSession(null);
       })
       .finally(() => ativo && setCarregando(false));
 
     // 2) Fica ouvindo mudanças de estado
-    const { data } = supabase.auth.onAuthStateChange((_evento, novaSessao) => {
+    const { data } = supabase.auth.onAuthStateChange((evento, novaSessao) => {
       setSession(novaSessao);
+      // Link de "Esqueceu sua senha?": venha de onde vier (pedido pelo app no
+      // celular ou pelo site), leva para a tela de criar a nova senha.
+      if (evento === 'PASSWORD_RECOVERY') setRecuperandoSenha(true);
     });
 
     return () => {
@@ -51,7 +73,7 @@ export function AuthProvider({ children }) {
       options: {
         // Registro do consentimento (LGPD) junto aos dados da conta
         data: { nome: nome.trim(), consentimento_lgpd_em: new Date().toISOString() },
-        emailRedirectTo: Platform.OS === 'web' ? window.location.origin : undefined,
+        emailRedirectTo: Platform.OS === 'web' ? window.location.origin : SITE_URL,
       },
     });
     if (error) throw error;
@@ -75,7 +97,8 @@ export function AuthProvider({ children }) {
   /** "Esqueceu sua senha?": envia o link de redefinição por e-mail. */
   const recuperarSenha = useCallback(async (email) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: Platform.OS === 'web' ? `${window.location.origin}/redefinir-senha` : undefined,
+      // No celular o link abre no navegador: mandamos para a página do site.
+      redirectTo: `${Platform.OS === 'web' ? window.location.origin : SITE_URL}/redefinir-senha`,
     });
     if (error) throw error;
   }, []);
@@ -99,6 +122,8 @@ export function AuthProvider({ children }) {
       usuario: session?.user ?? null,
       nome: session?.user?.user_metadata?.nome || session?.user?.email?.split('@')[0] || '',
       carregando,
+      recuperandoSenha,
+      concluirRecuperacao: () => setRecuperandoSenha(false),
       entrar,
       cadastrar,
       sair,
@@ -106,7 +131,7 @@ export function AuthProvider({ children }) {
       redefinirSenha,
       atualizarNome,
     }),
-    [session, carregando, entrar, cadastrar, sair, recuperarSenha, redefinirSenha, atualizarNome]
+    [session, carregando, recuperandoSenha, entrar, cadastrar, sair, recuperarSenha, redefinirSenha, atualizarNome]
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
