@@ -82,10 +82,11 @@ function Legenda() {
 
 function Linha({ revisao, hoje, aoConcluir, aoFocar, ultima }) {
   const [ocupado, setOcupado] = useState(false);
+  const [saindo, setSaindo] = useState(false);
   const materia = revisao.conteudo?.materia;
   const atraso = diferencaEmDias(revisao.data_prevista, hoje);
   return (
-    <View style={[st.linha, !ultima && st.linhaDivisor]}>
+    <View style={[st.linha, !ultima && st.linhaDivisor]} dataSet={saindo ? { anim: 'saida' } : { linha: '1' }}>
       <View style={[st.linhaCor, { backgroundColor: materia?.cor_hex || web.indigo }]} />
       <Pressable
         style={{ flex: 1, minWidth: 0 }}
@@ -114,11 +115,15 @@ function Linha({ revisao, hoje, aoConcluir, aoFocar, ultima }) {
           variante="secundario"
           carregando={ocupado}
           onPress={async () => {
+            // A linha desliza para fora antes de sumir da lista
+            setSaindo(true);
+            await new Promise((r) => setTimeout(r, 260));
             setOcupado(true);
             try {
               await aoConcluir(revisao);
             } finally {
               setOcupado(false);
+              setSaindo(false);
             }
           }}
           style={{ height: 36, paddingHorizontal: 14 }}
@@ -158,7 +163,7 @@ function Foco() {
       </View>
       <Text style={st.focoTempo} accessibilityLabel={`Tempo restante ${formatarCronometro(p.restanteMs)}`}>{formatarCronometro(p.restanteMs)}</Text>
       <View style={st.focoBarra}>
-        <View style={[st.focoBarraValor, { width: `${Math.round((p.progresso || 0) * 100)}%` }]} />
+        <View dataSet={{ trilho: '1' }} style={[st.focoBarraValor, { width: `${Math.round((p.progresso || 0) * 100)}%` }]} />
       </View>
       <Text style={st.focoTopico} numberOfLines={1}>
         {p.conteudo ? `Estudando: ${p.conteudo.titulo}` : 'Nenhum tópico escolhido'}
@@ -202,7 +207,7 @@ function Semana({ m }) {
           return (
             <View key={i} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
               <View style={st.barraTrilho}>
-                <View style={[st.barra, { height: `${Math.max(v ? 8 : 0, (v / max) * 100)}%` }, i === 6 && { backgroundColor: web.indigo }]} />
+                <View dataSet={{ anim: 'barra' }} style={[st.barra, { height: `${Math.max(v ? 8 : 0, (v / max) * 100)}%`, animationDelay: `${0.35 + i * 0.05}s` }, i === 6 && { backgroundColor: web.indigo }]} />
               </View>
               <Text style={[st.barraDia, i === 6 && { color: web.tinta, fontWeight: '700' }]}>{DIA_CURTO[d.getDay()]}</Text>
             </View>

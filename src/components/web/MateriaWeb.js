@@ -71,7 +71,7 @@ export default function MateriaWeb({ materia, conteudos, hoje, voltar, aoRegistr
             <View style={st.colAcoes} />
           </View>
           {conteudos.map((c, i) => (
-            <View key={c.id} style={[st.linha, i < conteudos.length - 1 && st.divisor]}>
+            <View key={c.id} dataSet={{ linha: '1' }} style={[st.linha, i < conteudos.length - 1 && st.divisor]}>
               <Text style={[st.colTopico, st.topico]} numberOfLines={2}>{c.titulo}</Text>
               <View style={st.colDif}><Dificuldade valor={c.dificuldade} /></View>
               <Text style={[st.colData, st.texto]}>{paraDataBR(c.data_estudo)}</Text>

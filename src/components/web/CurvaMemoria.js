@@ -46,13 +46,13 @@ export default function CurvaMemoria({ largura = 560, altura = 280, claro = fals
   });
 
   return (
-    <View accessibilityRole="image" accessibilityLabel="Gráfico: sem revisão a lembrança cai rápido; com revisões em 1, 7 e 30 dias ela volta ao topo e cai cada vez mais devagar.">
+    <View dataSet={{ anim: 'curva' }} accessibilityRole="image" accessibilityLabel="Gráfico: sem revisão a lembrança cai rápido; com revisões em 1, 7 e 30 dias ela volta ao topo e cai cada vez mais devagar.">
       <Svg width={largura} height={altura}>
         {[0.25, 0.5, 0.75, 1].map((v) => (
           <Line key={v} x1={margem.esq} x2={largura - margem.dir} y1={y(v)} y2={y(v)} stroke={c.linha} strokeWidth={1} />
         ))}
         <Path d={semCaminho} stroke={c.sem} strokeWidth={2.5} fill="none" strokeDasharray="6 6" />
-        <Path d={comCaminho} stroke={c.com} strokeWidth={3.5} fill="none" strokeLinejoin="round" />
+        <Path d={comCaminho} stroke={c.com} strokeWidth={3.5} fill="none" strokeLinejoin="round" pathLength={1} />
         {REVISOES.map((r, i) => (
           <Circle key={r} cx={x(r)} cy={y(1)} r={i === 0 ? 5 : 6.5} fill={i === 0 ? c.com : c.ponto} />
         ))}

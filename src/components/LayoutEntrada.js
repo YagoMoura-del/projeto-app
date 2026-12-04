@@ -10,7 +10,7 @@ import Logo from '@/components/Logo';
 import { Ondas } from '@/components/Ilustracao';
 import { EvitarTeclado, useDesktop } from '@/components/ui';
 import CurvaMemoria from '@/components/web/CurvaMemoria';
-import { DISPLAY, web } from '@/components/web/base';
+import { DISPLAY, entrada, web } from '@/components/web/base';
 import { cores, espaco } from '@/theme';
 
 function FundoLavanda() {
@@ -37,15 +37,15 @@ export default function LayoutEntrada({ children, slogan = 'Estude hoje. Lembre 
         <View style={styles.painelMarca}>
           <Logo tamanho={32} tamanhoTexto={20} claro />
           <View style={{ flex: 1, justifyContent: 'center' }}>
-            <Text style={styles.marcaTitulo}>Revise no dia certo e lembre por mais tempo.</Text>
-            <Text style={styles.marcaTexto}>Revisões marcadas para 1, 7 e 30 dias depois de cada estudo.</Text>
+            <Text style={styles.marcaTitulo} dataSet={entrada(0)}>Revise no dia certo e lembre por mais tempo.</Text>
+            <Text style={styles.marcaTexto} dataSet={entrada(1)}>Revisões marcadas para 1, 7 e 30 dias depois de cada estudo.</Text>
             <View style={{ marginTop: 36 }}>
               <CurvaMemoria largura={Math.min(460, width * 0.4)} altura={220} claro />
             </View>
           </View>
         </View>
         <ScrollView style={styles.painelForm} contentContainerStyle={styles.painelFormConteudo} keyboardShouldPersistTaps="handled">
-          <View style={{ width: '100%', maxWidth: 400 }}>{children}</View>
+          <View style={{ width: '100%', maxWidth: 400 }} dataSet={entrada(1)}>{children}</View>
         </ScrollView>
       </View>
     );

@@ -26,7 +26,7 @@ export default function ConfirmacaoHost() {
     <Modal visible transparent animationType="fade" onRequestClose={() => responder(false)}>
       <View style={styles.fundo}>
         <Pressable style={StyleSheet.absoluteFill} onPress={() => responder(false)} accessibilityLabel="Cancelar" />
-        <View style={styles.caixa} accessibilityRole="alert" aria-modal>
+        <View style={styles.caixa} accessibilityRole="alert" aria-modal dataSet={{ anim: 'surge' }}>
           <View style={[styles.icone, { backgroundColor: destrutivo ? cores.perigoClaro : cores.primariaClara }]}>
             <Ionicons name={destrutivo ? 'warning-outline' : 'help-circle-outline'} size={26} color={destrutivo ? cores.perigo : cores.primaria} />
           </View>

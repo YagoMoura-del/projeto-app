@@ -82,7 +82,7 @@ function MenuLateral(props) {
             >
               <Ionicons name={ativo ? icone : `${icone}-outline`} size={19} color={ativo ? web.tinta : 'rgba(255,255,255,0.78)'} />
               <Text style={[styles.lateralTexto, ativo && { color: web.tinta, fontWeight: '700' }]}>{item.desktop}</Text>
-              {rota.name === 'pomodoro' && status === 'rodando' ? <View style={styles.bolinhaAtiva} /> : null}
+              {rota.name === 'pomodoro' && status === 'rodando' ? <View style={styles.bolinhaAtiva} dataSet={{ anim: 'pulso' }} /> : null}
             </Pressable>
           );
         })}

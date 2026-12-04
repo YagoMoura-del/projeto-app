@@ -85,7 +85,7 @@ export default function PerfilWeb({
                 <Text style={st.nota}>{(m?.xp ?? 0).toLocaleString('pt-BR')} XP, faltam {faltam} para o próximo</Text>
               </View>
               <View style={st.trilho}>
-                <View style={[st.trilhoValor, { width: `${Math.round((m?.progressoNivel ?? 0) * 100)}%` }]} />
+                <View dataSet={{ anim: 'faixa' }} style={[st.trilhoValor, { width: `${Math.round((m?.progressoNivel ?? 0) * 100)}%` }]} />
               </View>
               <Text style={st.notaPequena}>Cada revisão concluída vale 20 XP e cada minuto de foco, 2 XP.</Text>
               <View style={st.conquistas}>

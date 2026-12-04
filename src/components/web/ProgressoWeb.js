@@ -68,8 +68,10 @@ function Grafico({ dias }) {
             accessibilityLabel={`${rotuloDia(d.data)}: ${d.minutos} minutos`}
           >
             <View
+              dataSet={{ anim: 'barra' }}
               style={[
                 st.barra,
+                { animationDelay: `${0.2 + (i / dias.length) * 0.4}s` },
                 { height: d.minutos ? `${Math.max(3, (d.minutos / max) * 100)}%` : 2, backgroundColor: d.minutos ? '#9C91EC' : web.linha },
                 i === dias.length - 1 && d.minutos && { backgroundColor: web.indigo },
                 foco?.data === d.data && { backgroundColor: web.indigoEscuro },
@@ -100,7 +102,7 @@ function NoPrazo({ lista }) {
           <View style={[st.cor, { backgroundColor: mat.cor_hex }]} />
           <Text style={st.retNome} numberOfLines={1}>{mat.nome}</Text>
           <View style={st.retTrilho}>
-            <View style={[st.retValor, { width: `${mat.percentual}%`, backgroundColor: mat.cor_hex }]} />
+            <View dataSet={{ anim: 'faixa' }} style={[st.retValor, { width: `${mat.percentual}%`, backgroundColor: mat.cor_hex }]} />
           </View>
           <Text style={st.retPct}>{mat.percentual}%</Text>
           <Text style={st.retTotal}>{mat.total} {mat.total === 1 ? 'revisão' : 'revisões'}</Text>

@@ -127,12 +127,15 @@ export default function PomodoroWeb({ aoConfigurar }) {
               { valor: 'longa', rotulo: `Pausa longa ${p.config.longa} min` },
             ]}
           />
-          <Text style={[st.estado, { color: corModo }]}>{estado}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 40 }}>
+            {rodando ? <View dataSet={{ anim: 'pulso' }} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: corModo }} /> : null}
+            <Text style={[st.estado, { color: corModo }]}>{estado}</Text>
+          </View>
           <Text style={st.tempo} accessibilityRole="timer" accessibilityLabel={`Tempo restante ${formatarCronometro(p.restanteMs)}`}>
             {formatarCronometro(p.restanteMs)}
           </Text>
           <View style={st.trilho}>
-            <View style={[st.trilhoValor, { width: `${Math.round((p.progresso || 0) * 100)}%`, backgroundColor: corModo }]} />
+            <View dataSet={{ trilho: '1' }} style={[st.trilhoValor, { width: `${Math.round((p.progresso || 0) * 100)}%`, backgroundColor: corModo }]} />
           </View>
           <View style={st.ciclos} accessibilityLabel={`${feitos} de ${FOCOS_ATE_PAUSA_LONGA} focos até a pausa longa`}>
             {Array.from({ length: FOCOS_ATE_PAUSA_LONGA }).map((_, i) => (
@@ -183,7 +186,7 @@ export default function PomodoroWeb({ aoConfigurar }) {
 const st = StyleSheet.create({
   colunas: { flexDirection: 'row', gap: 36, alignItems: 'flex-start' },
   relogio: { flex: 1, minWidth: 0, paddingVertical: 36, paddingHorizontal: 40, alignItems: 'center' },
-  estado: { fontSize: 17, fontWeight: '700', marginTop: 40 },
+  estado: { fontSize: 17, fontWeight: '700' },
   tempo: { fontFamily: DISPLAY, fontSize: 150, lineHeight: 160, fontWeight: '700', color: web.tinta, letterSpacing: -3, marginTop: 4, fontVariant: ['tabular-nums'] },
   trilho: { width: '100%', maxWidth: 520, height: 8, borderRadius: 4, backgroundColor: '#ECEAF5', overflow: 'hidden', marginTop: 10 },
   trilhoValor: { height: 8, borderRadius: 4 },

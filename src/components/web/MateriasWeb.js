@@ -42,7 +42,7 @@ function Linha({ m, aoExcluir, ultima }) {
       </View>
       <View style={st.colProgresso}>
         <View style={st.trilho}>
-          <View style={[st.valor, { width: `${pct}%`, backgroundColor: m.cor_hex }]} />
+          <View dataSet={{ anim: 'faixa' }} style={[st.valor, { width: `${pct}%`, backgroundColor: m.cor_hex }]} />
         </View>
         <Text style={st.pct}>{m.revisoes_feitas}/{m.revisoes_total}</Text>
       </View>

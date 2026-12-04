@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Logo from '@/components/Logo';
 import CurvaMemoria from './CurvaMemoria';
-import { BotaoWeb, DISPLAY, web } from './base';
+import { BotaoWeb, DISPLAY, entrada, web } from './base';
 
 const PASSOS = [
   ['Registre o que estudou', 'Escolha a matéria, escreva o tópico e a data. Leva menos de um minuto.'],
@@ -53,16 +53,16 @@ export default function LandingWeb() {
 
         <View style={st.hero}>
           <View style={{ flex: 1, minWidth: 0, maxWidth: 560 }}>
-            <Text style={st.heroTitulo} accessibilityRole="header">Revise no dia certo e lembre por mais tempo.</Text>
-            <Text style={st.heroTexto}>
+            <Text style={st.heroTitulo} accessibilityRole="header" dataSet={entrada(0)}>Revise no dia certo e lembre por mais tempo.</Text>
+            <Text style={st.heroTexto} dataSet={entrada(1)}>
               Você registra o que estudou. O RevisãoTech marca as revisões para 1, 7 e 30 dias depois e mostra, a cada dia, o que precisa ser revisado.
             </Text>
-            <View style={{ flexDirection: 'row', gap: 12, marginTop: 32 }}>
+            <View style={{ flexDirection: 'row', gap: 12, marginTop: 32 }} dataSet={entrada(2)}>
               <BotaoWeb titulo="Criar conta grátis" onPress={() => router.push('/cadastro')} style={{ height: 50, paddingHorizontal: 24 }} />
               <BotaoWeb titulo="Já tenho conta" variante="secundario" onPress={() => router.push('/login')} style={{ height: 50 }} />
             </View>
           </View>
-          <View style={st.curvaCaixa}>
+          <View style={st.curvaCaixa} dataSet={entrada(1)}>
             <Text style={st.curvaTitulo}>Quanto você lembra de um conteúdo</Text>
             <View style={st.curvaLegenda}>
               <View style={st.legendaItem}>

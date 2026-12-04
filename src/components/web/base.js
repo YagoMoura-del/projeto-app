@@ -8,6 +8,7 @@
  *   números e no cronômetro; o resto usa a fonte do sistema.
  * - Ações direto onde a informação está (ex.: "Concluir" na linha).
  */
+import { Children } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -45,13 +46,89 @@ export function carregarFontesWeb() {
   link.rel = 'stylesheet';
   link.href = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap';
   document.head.append(pre, link);
+  carregarAnimacoesWeb();
+}
+
+/**
+ * Animações da versão web, em CSS puro (leve e sem travar a tela).
+ * Os componentes marcam os elementos com `dataSet` (vira data-* no HTML):
+ *   data-anim="entrada"  -> sobe e aparece (com data-ordem 0..7 escalonando)
+ *   data-anim="saida"    -> some deslizando (linha concluída)
+ *   data-anim="surge"    -> aparece com leve zoom (janelas)
+ *   data-anim="barra"    -> barra de gráfico crescendo de baixo para cima
+ *   data-anim="faixa"    -> barra horizontal se preenchendo da esquerda
+ *   data-anim="curva"    -> desenha a linha da curva do esquecimento
+ *   data-linha           -> linha de tabela com destaque ao passar o mouse
+ * Quem pediu "reduzir movimento" no sistema não vê nenhuma delas.
+ */
+const CSS_ANIMACOES = `
+@keyframes rt-entrada { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes rt-saida { to { opacity: 0; transform: translateX(24px); } }
+@keyframes rt-surge { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes rt-barra { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes rt-traco { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+@keyframes rt-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rt-ponto { 0% { opacity: 0; transform: scale(0); } 70% { opacity: 1; transform: scale(1.35); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes rt-faixa { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes rt-pulso { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+[data-anim="entrada"] { animation: rt-entrada .5s cubic-bezier(.2,.7,.2,1) both; }
+[data-ordem="1"] { animation-delay: .06s; } [data-ordem="2"] { animation-delay: .12s; }
+[data-ordem="3"] { animation-delay: .18s; } [data-ordem="4"] { animation-delay: .24s; }
+[data-ordem="5"] { animation-delay: .30s; } [data-ordem="6"] { animation-delay: .36s; }
+[data-ordem="7"] { animation-delay: .42s; }
+[data-anim="saida"] { animation: rt-saida .28s ease-in forwards; pointer-events: none; }
+[data-anim="surge"] { animation: rt-surge .24s cubic-bezier(.2,.7,.2,1) both; }
+[data-anim="barra"] { transform-origin: bottom; animation: rt-barra .7s cubic-bezier(.2,.7,.2,1) both; }
+[data-anim="faixa"] { transform-origin: left; animation: rt-faixa .8s cubic-bezier(.2,.7,.2,1) .3s both; }
+[data-anim="pulso"] { animation: rt-pulso 1.6s ease-in-out infinite; }
+
+[data-anim="curva"] path[stroke-linejoin] { animation: rt-traco 2.2s linear .35s both; }
+[data-anim="curva"] path[stroke-dasharray] { animation: rt-aparece .9s ease-out 1.1s both; }
+[data-anim="curva"] circle { transform-box: fill-box; transform-origin: center; animation: rt-ponto .45s ease-out both; }
+[data-anim="curva"] circle:nth-of-type(1) { animation-delay: .2s; }
+[data-anim="curva"] circle:nth-of-type(2) { animation-delay: .5s; }
+[data-anim="curva"] circle:nth-of-type(3) { animation-delay: 1.1s; }
+[data-anim="curva"] circle:nth-of-type(4) { animation-delay: 2.0s; }
+
+[role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"] {
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease, transform .12s ease, box-shadow .16s ease;
+}
+[data-linha] { transition: background-color .16s ease; }
+[data-linha]:hover { background-color: #FAF9FE; }
+[data-trilho] { transition: width .9s linear, background-color .3s ease; }
+input, textarea { transition: border-color .16s ease, box-shadow .16s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+`;
+
+let animacoesCarregadas = false;
+export function carregarAnimacoesWeb() {
+  if (Platform.OS !== 'web' || animacoesCarregadas || typeof document === 'undefined') return;
+  animacoesCarregadas = true;
+  const estilo = document.createElement('style');
+  estilo.id = 'rt-animacoes';
+  estilo.textContent = CSS_ANIMACOES;
+  document.head.append(estilo);
+}
+
+/** Atalho para marcar um elemento com animação de entrada escalonada. */
+export function entrada(ordem = 0) {
+  return { anim: 'entrada', ordem: String(Math.min(7, ordem)) };
 }
 
 /** Área de conteúdo com rolagem e largura máxima confortável. */
 export function Pagina({ children, larguraMaxima = 1360 }) {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: web.fundo }} contentContainerStyle={s.paginaConteudo}>
-      <View style={{ width: '100%', maxWidth: larguraMaxima, alignSelf: 'center' }}>{children}</View>
+      <View style={{ width: '100%', maxWidth: larguraMaxima, alignSelf: 'center' }}>
+        {/* Cada bloco da página entra em sequência, de cima para baixo */}
+        {Children.toArray(children).map((filho, i) => (
+          <View key={filho.key ?? i} dataSet={entrada(i)}>{filho}</View>
+        ))}
+      </View>
     </ScrollView>
   );
 }
