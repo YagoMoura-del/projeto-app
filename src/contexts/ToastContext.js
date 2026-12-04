@@ -8,6 +8,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { cores, raio, sombra, LARGURA_MAXIMA } from '@/theme';
+import { mascote } from '@/lib/mascote';
 
 const ToastContext = createContext(null);
 
@@ -33,6 +34,7 @@ export function ToastProvider({ children }) {
     (tipo, mensagem, opcoes = {}) => {
       clearTimeout(timer.current);
       setToast({ tipo, mensagem, acao: opcoes.acao, id: Date.now() });
+      mascote.reagirAoAviso(tipo, mensagem); // a Revi reage a cada aviso
       Animated.timing(opacidade, { toValue: 1, duration: 180, useNativeDriver: true }).start();
       timer.current = setTimeout(esconder, opcoes.acao ? 5000 : tipo === 'erro' ? 4500 : 2800);
     },

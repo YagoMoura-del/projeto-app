@@ -327,7 +327,7 @@ export function Dificuldade({ valor }) {
 }
 
 export const s = StyleSheet.create({
-  paginaConteudo: { paddingHorizontal: 48, paddingTop: 36, paddingBottom: 64 },
+  paginaConteudo: { paddingHorizontal: 48, paddingTop: 36, paddingBottom: 140 }, // espaço para a Revi no canto
   topo: { flexDirection: 'row', alignItems: 'flex-end', gap: 24, marginBottom: 32 },
   voltar: { flexDirection: 'row', alignItems: 'center', gap: 2, marginBottom: 10, alignSelf: 'flex-start' },
   voltarTexto: { fontSize: 14, color: web.tintaSuave, fontWeight: '600' },

@@ -3,7 +3,7 @@
  * (RF06), conclusão de revisão (RF07) e — no desktop — cartões de
  * Pomodoro e de progresso.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,6 +35,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { useDados } from '@/hooks/useDados';
 import { diferencaEmDias, formatarCronometro, formatarDataCurta, hojeISO } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
+import { mascote } from '@/lib/mascote';
 import { separarPainel } from '@/lib/revisao';
 import { carregarDashboard } from '@/services/dashboard';
 import { concluirRevisao, desfazerConclusao, listarRevisoesPendentes } from '@/services/revisoes';
@@ -137,6 +138,13 @@ export default function VisaoGeral() {
   const lista = listas[filtro];
   const m = dados?.metricas;
 
+  // Ao abrir: a Revi comenta o dia (atrasadas, revisões de hoje ou tudo em dia)
+  const carregou = !!dados;
+  useEffect(() => {
+    if (carregou) mascote.comentarPainel({ atrasadas: painel.atrasadas.length, hoje: painel.hoje.length, nome });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [carregou]);
+
   const setPendentes = (fn) => setDados((d) => ({ ...d, pendentes: fn(d.pendentes) }));
 
   async function concluir(revisao) {
@@ -160,6 +168,10 @@ export default function VisaoGeral() {
         },
       });
       recarregar({ silencioso: true });
+      // Era a última revisão de hoje? A Revi comemora
+      if (agora.filter((r) => r.id !== revisao.id).length === 0) {
+        mascote.reagir('animada', 'Zerou as revisões de hoje! Que orgulho! Amanhã tem mais.');
+      }
     } catch (e) {
       toast.erro(mensagemDeErro(e, 'Não foi possível concluir a revisão.'));
     } finally {

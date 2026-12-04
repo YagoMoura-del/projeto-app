@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
+import { mascote } from '@/lib/mascote';
 import { AvisoErro, Botao, Campo, useDesktop } from '@/components/ui';
 import LayoutEntrada from '@/components/LayoutEntrada';
 import { useAuth } from '@/contexts/AuthContext';
@@ -33,7 +34,9 @@ export default function Login() {
       await entrar(email, senha);
       // O redirecionamento é automático (Redirect nos layouts dos grupos).
     } catch (e) {
-      setErroGeral(await explicarErro(e));
+      const problema = await explicarErro(e);
+      setErroGeral(problema);
+      mascote.reagir(/^NET|^SRV/.test(problema?.codigo || '') ? 'triste' : 'pensativa', 'Não consegui entrar. O aviso na tela explica o que aconteceu.', { importante: true });
     } finally {
       setEnviando(false);
     }

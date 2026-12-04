@@ -14,6 +14,7 @@ import { supabaseConfigurado } from '@/lib/supabase';
 import { Carregando } from '@/components/ui';
 import ConfiguracaoAusente from '@/components/ConfiguracaoAusente';
 import ConfirmacaoHost from '@/components/Confirmacao';
+import Mascote from '@/components/mascote/Mascote';
 import { carregarFontesWeb } from '@/components/web/base';
 
 // Fonte dos títulos na versão web (Bricolage Grotesque)
@@ -50,6 +51,7 @@ export default function RootLayout() {
         <ToastProvider>
           <AuthProvider>
             <Navegacao />
+            <Mascote />
             <ConfirmacaoHost />
           </AuthProvider>
         </ToastProvider>

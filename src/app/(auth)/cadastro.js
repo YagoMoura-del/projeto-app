@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
+import { mascote } from '@/lib/mascote';
 import { Aviso, AvisoErro, Botao, Campo } from '@/components/ui';
 import { CaixaSelecao } from '@/components/campos';
 import LayoutEntrada from '@/components/LayoutEntrada';
@@ -40,8 +41,11 @@ export default function Cadastro() {
     try {
       const { precisaConfirmar } = await cadastrar(form.nome, form.email, form.senha);
       if (precisaConfirmar) setConfirmacaoEnviada(true);
+      mascote.reagir('animada', precisaConfirmar ? 'Conta criada! Confirme pelo link que chegou no seu e-mail.' : 'Conta criada! Que bom ter você aqui.', { importante: true });
     } catch (e) {
-      setErroGeral(await explicarErro(e));
+      const problema = await explicarErro(e);
+      setErroGeral(problema);
+      mascote.reagir(/^NET|^SRV/.test(problema?.codigo || '') ? 'triste' : 'pensativa', 'Ops, a conta não foi criada. Veja o aviso para saber o motivo.', { importante: true });
     } finally {
       setEnviando(false);
     }

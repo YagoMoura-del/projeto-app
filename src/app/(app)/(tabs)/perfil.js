@@ -32,6 +32,7 @@ import { confirmar } from '@/lib/confirmar';
 import { hojeISO } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
 import { useTema } from '@/lib/tema';
+import { mascote, useMascote } from '@/lib/mascote';
 import { XP_POR_NIVEL } from '@/lib/metricas';
 import { excluirMinhaConta, exportarMeusDados } from '@/services/conta';
 import { carregarDashboard } from '@/services/dashboard';
@@ -141,6 +142,7 @@ export default function Perfil() {
   const conquistas = m?.conquistas ?? [];
   const desbloqueadas = conquistas.filter((c) => c.ok).length;
   const tema = useTema();
+  const revi = useMascote();
 
   const configuracoes = (
     <View>
@@ -152,6 +154,13 @@ export default function Perfil() {
         valor={tema.escuro}
         desabilitado={!tema.disponivel}
         aoMudar={(v) => tema.definir(v ? 'escuro' : 'claro')}
+      />
+      <LinhaInterruptor
+        icone="happy-outline"
+        titulo="Mostrar a Revi"
+        descricao="A corujinha com reações e dicas"
+        valor={!revi.oculta}
+        aoMudar={(v) => mascote.definirOculta(!v)}
       />
       <LinhaInterruptor icone="volume-high-outline" titulo="Som de notificações" descricao="Alerta ao fim de cada ciclo do Pomodoro" valor={somAtivo} aoMudar={setSomAtivo} />
     </View>
@@ -294,6 +303,14 @@ export default function Perfil() {
           titulo="Tema do app"
           valor={{ sistema: 'Igual ao aparelho', claro: 'Claro', escuro: 'Escuro' }[tema.disponivel ? tema.preferencia : 'claro']}
           onPress={() => setFolha('tema')}
+        />
+        <LinhaMenu
+          icone="school"
+          titulo="Rever o tutorial"
+          onPress={() => {
+            setFolha(null);
+            mascote.abrirTutorial();
+          }}
         />
         <LinhaMenu icone="information-circle" titulo="Sobre o RevisãoTech" onPress={() => setFolha('sobre')} />
       </Cartao>

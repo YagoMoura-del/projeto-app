@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { XP_POR_NIVEL } from '@/lib/metricas';
 import { BotaoWeb, DISPLAY, Folha, Pagina, Secao, Segmentos, Topo, web } from './base';
 import { useTema } from '@/lib/tema';
+import { mascote, useMascote } from '@/lib/mascote';
 
 function Linha({ titulo, descricao, children, ultima }) {
   return (
@@ -42,6 +43,7 @@ export default function PerfilWeb({
   aoSair, aoExportar, aoExcluirConta,
 }) {
   const tema = useTema();
+  const revi = useMascote();
   const conquistas = m?.conquistas ?? [];
   const desbloqueadas = conquistas.filter((c) => c.ok).length;
   const faltam = XP_POR_NIVEL - Math.round((m?.progressoNivel ?? 0) * XP_POR_NIVEL);
@@ -119,6 +121,10 @@ export default function PerfilWeb({
                   <Text style={st.testarTexto}>Testar</Text>
                 </Pressable>
                 <Interruptor valor={som} aoMudar={aoMudarSom} rotulo="Som do Pomodoro" />
+              </Linha>
+              <Linha titulo="Revi, a corujinha" descricao="Mostra a Revi no canto da tela com reações e dicas.">
+                <BotaoWeb titulo="Rever tutorial" icone="school-outline" variante="sutil" onPress={mascote.abrirTutorial} style={{ height: 36, paddingHorizontal: 12 }} />
+                <Interruptor valor={!revi.oculta} aoMudar={(v) => mascote.definirOculta(!v)} rotulo="Mostrar a Revi" />
               </Linha>
               <Linha titulo="Aparência" descricao="No modo Sistema, o site acompanha o tema claro ou escuro do seu computador." ultima>
                 <Segmentos

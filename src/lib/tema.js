@@ -11,6 +11,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
+import { mascote } from '@/lib/mascote';
 
 const WEB = Platform.OS === 'web' && typeof document !== 'undefined';
 const CHAVE = 'rt-tema';
@@ -113,6 +114,9 @@ export function definirTema(p) {
     // navegador sem armazenamento: vale só nesta visita
   }
   aplicar({ animar: true });
+  const t = resolver();
+  if (t === 'escuro') mascote.reagir('piscando', 'Modo escuro ligado. Corujas enxergam muito bem no escuro!');
+  else mascote.reagir('feliz', 'Tema claro de volta. Bom para estudar de dia!');
 }
 
 function assinar(f) {
