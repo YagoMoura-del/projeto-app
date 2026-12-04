@@ -26,7 +26,7 @@ const SECOES = [
   ],
   [
     'Seus direitos',
-    'Na tela Conta você pode, a qualquer momento: acessar e baixar uma cópia de todos os seus dados (portabilidade) e excluir definitivamente sua conta e todos os registros associados (eliminação). Você também pode corrigir qualquer informação editando matérias e conteúdos.',
+    'Na tela Perfil (Configurações) você pode, a qualquer momento: acessar e baixar uma cópia de todos os seus dados (portabilidade) e excluir definitivamente sua conta e todos os registros associados (eliminação). Você também pode corrigir qualquer informação editando matérias e conteúdos.',
   ],
   [
     'Por quanto tempo guardamos',
@@ -51,7 +51,8 @@ export default function Privacidade() {
           headerLeft: () => <BotaoIcone icone="arrow-back" rotulo="Voltar" cor={cores.texto} onPress={voltar} />,
         }}
       />
-      <Text style={[fonte.legenda, { marginBottom: espaco.lg }]}>Última atualização: novembro de 2026</Text>
+      <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center' }}>
+      <Text style={[fonte.legenda, { marginBottom: espaco.lg }]}>Última atualização: dezembro de 2026</Text>
       <Cartao style={{ gap: espaco.xl }}>
         {SECOES.map(([titulo, texto]) => (
           <View key={titulo}>
@@ -60,6 +61,7 @@ export default function Privacidade() {
           </View>
         ))}
       </Cartao>
+      </View>
     </Tela>
   );
 }

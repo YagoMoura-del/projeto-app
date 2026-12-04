@@ -227,7 +227,7 @@ export default function Perfil() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.nome}>{nome}</Text>
                 <Text style={styles.papel}>Estudante</Text>
-                <Text style={fonte.legenda}>{usuario?.email}</Text>
+                <Text style={fonte.legenda} numberOfLines={1} ellipsizeMode="middle">{usuario?.email}</Text>
               </View>
               <Botao titulo="Editar perfil" variante="contorno" compacto onPress={editarPerfil} />
             </Cartao>

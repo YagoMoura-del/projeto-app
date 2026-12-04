@@ -150,7 +150,8 @@ export default function VisaoGeral() {
           aoTocar: async () => {
             try {
               await desfazerConclusao(revisao.id);
-              setPendentes((l) => [...l, revisao]);
+              setPendentes((l) => (l.some((r) => r.id === revisao.id) ? l : [...l, revisao]));
+              recarregar({ silencioso: true }); // atualiza também os números (revisões concluídas, progresso)
             } catch (e) {
               toast.erro(mensagemDeErro(e, 'Não foi possível desfazer.'));
             }
@@ -251,7 +252,11 @@ export default function VisaoGeral() {
           ))
         )}
       </Cartao>
-      <Botao titulo="Ver todas as matérias" iconeDireita="arrow-forward" onPress={() => router.navigate('/materias')} style={{ marginTop: espaco.md }} />
+      {(dados?.pendentes || []).length === 0 ? (
+        <Botao titulo="Registrar o que estudei" icone="add" onPress={() => router.navigate('/materias')} style={{ marginTop: espaco.md }} />
+      ) : (
+        <Botao titulo="Ver todas as matérias" iconeDireita="arrow-forward" onPress={() => router.navigate('/materias')} style={{ marginTop: espaco.md }} />
+      )}
     </View>
   );
 

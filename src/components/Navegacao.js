@@ -85,6 +85,7 @@ function MenuLateral(props) {
               key={rota.key}
               onPress={() => navegar(rota, indice)}
               accessibilityRole="link"
+              accessibilityLabel={item.desktop}
               accessibilityState={{ selected: ativo }}
               style={({ hovered }) => [styles.lateralItem, ativo && styles.lateralItemAtivo, hovered && !ativo && { backgroundColor: 'rgba(255,255,255,0.07)' }]}
             >
@@ -98,6 +99,7 @@ function MenuLateral(props) {
       <Pressable
         onPress={aoSair}
         accessibilityRole="button"
+        accessibilityLabel="Sair da conta"
         style={({ hovered }) => [styles.lateralItem, hovered && { backgroundColor: 'rgba(255,255,255,0.07)' }]}
       >
         <Ionicons name="log-out-outline" size={20} color={cores.branco} />

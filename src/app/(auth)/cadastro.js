@@ -85,7 +85,7 @@ export default function Cadastro() {
         onSubmitEditing={aoCadastrar}
       />
       {/* LGPD: consentimento explícito para o tratamento dos dados */}
-      <CaixaSelecao marcado={form.aceite} aoMudar={alterar('aceite')} erro={erros.aceite}>
+      <CaixaSelecao marcado={form.aceite} aoMudar={alterar('aceite')} erro={erros.aceite} rotulo="Aceito a Política de Privacidade">
         <Text style={styles.aceite}>
           Li e aceito a{' '}
           <Link href="/privacidade" style={styles.link}>

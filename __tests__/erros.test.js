@@ -21,6 +21,10 @@ describe('descreverErro — identifica o tipo do problema', () => {
     expect(descreverErro(new Error('User already registered')).codigo).toBe('AUTH-03');
   });
 
+  test('e-mail não autorizado (servidor de e-mail padrão do Supabase)', () => {
+    expect(descreverErro(erroAuth({ status: 400, message: 'Email address not authorized' })).codigo).toBe('AUTH-11');
+  });
+
   test('muitas tentativas (429)', () => {
     expect(descreverErro(erroAuth({ status: 429, message: 'x' })).codigo).toBe('AUTH-06');
     expect(descreverErro(erroAuth({ code: 'over_email_send_rate_limit' })).codigo).toBe('AUTH-07');

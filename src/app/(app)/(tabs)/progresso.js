@@ -29,7 +29,9 @@ function horasOuMin(min) {
   return min >= 60 ? `${Math.round(min / 60)}h` : `${min} min`;
 }
 
-function Subida({ texto }) {
+function Subida({ texto, valor }) {
+  // Sem mudança (0): texto neutro, sem a seta verde de "subiu".
+  if (!valor) return <Text style={[styles.subida, { color: cores.textoSuave }]}>{texto.replace(/^\+/, '')}</Text>;
   return (
     <Text style={styles.subida}>
       <Ionicons name="arrow-up" size={12} color={cores.sucesso} /> {texto}
@@ -92,7 +94,7 @@ export default function Progresso() {
         fundoIcone={cores.sucessoClaro}
         rotulo="Revisões feitas"
         valor={m.periodo.revisoes}
-        detalhe={<Subida texto={`+${m.revisoesSemana} nesta semana`} />}
+        detalhe={<Subida valor={m.revisoesSemana} texto={`+${m.revisoesSemana} nesta semana`} />}
       />
       <CartaoIndicador
         compacto={!desktop}
@@ -100,7 +102,7 @@ export default function Progresso() {
         rotulo="Foco acumulado"
         valor={m.periodo.minutos}
         unidade="min"
-        detalhe={<Subida texto={`+${horasOuMin(m.minutosMes)} este mês`} />}
+        detalhe={<Subida valor={m.minutosMes} texto={`+${horasOuMin(m.minutosMes)} este mês`} />}
       />
       {desktop ? (
         <CartaoIndicador

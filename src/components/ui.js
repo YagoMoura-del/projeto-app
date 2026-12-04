@@ -355,6 +355,7 @@ export function LinhaMenu({ icone, corIcone = cores.primaria, titulo, valor, onP
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={valor ? `${titulo}: ${valor}` : titulo}
       style={({ hovered, pressed }) => [styles.linhaMenu, hovered && { backgroundColor: cores.fundo }, pressed && { opacity: 0.8 }]}
     >
       <Ionicons name={icone} size={20} color={perigo ? cores.perigo : corIcone} />
@@ -376,6 +377,7 @@ export function Chip({ rotulo, ativo, onPress, icone }) {
       onPress={onPress}
       accessibilityRole="tab"
       accessibilityState={{ selected: ativo }}
+      accessibilityLabel={rotulo}
       style={({ hovered }) => [styles.chip, ativo && styles.chipAtivo, hovered && !ativo && { borderColor: cores.lavandaForte }]}
     >
       {icone ? <Ionicons name={icone} size={15} color={ativo ? cores.branco : cores.texto} /> : null}

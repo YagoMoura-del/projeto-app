@@ -13,6 +13,7 @@ import { ToastProvider } from '@/contexts/ToastContext';
 import { supabaseConfigurado } from '@/lib/supabase';
 import { Carregando } from '@/components/ui';
 import ConfiguracaoAusente from '@/components/ConfiguracaoAusente';
+import ConfirmacaoHost from '@/components/Confirmacao';
 
 function Navegacao() {
   const { carregando, recuperandoSenha, concluirRecuperacao } = useAuth();
@@ -45,6 +46,7 @@ export default function RootLayout() {
         <ToastProvider>
           <AuthProvider>
             <Navegacao />
+            <ConfirmacaoHost />
           </AuthProvider>
         </ToastProvider>
       ) : (

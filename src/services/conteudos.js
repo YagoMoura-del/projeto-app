@@ -29,14 +29,27 @@ export async function listarTodosConteudos() {
   return data;
 }
 
+/**
+ * Busca um conteúdo com as revisões.
+ * Importante: as revisões são criadas/reagendadas por TRIGGERS no banco.
+ * Se pedirmos as revisões junto com o insert/update (mesma instrução), o
+ * banco devolve a "foto" de antes do trigger (revisões vazias ou antigas).
+ * Por isso buscamos de novo, numa segunda consulta.
+ */
+async function buscarConteudo(id) {
+  const { data, error } = await supabase.from('conteudos').select(`${CAMPOS}, ${REVISOES}`).eq('id', id).single();
+  if (error) throw error;
+  return { ...data, revisoes: [...(data.revisoes || [])].sort((a, b) => a.numero - b.numero) };
+}
+
 export async function criarConteudo({ materia_id, titulo, dificuldade, data_estudo }) {
   const { data, error } = await supabase
     .from('conteudos')
     .insert({ materia_id, titulo: titulo.trim(), dificuldade, data_estudo })
-    .select(`${CAMPOS}, ${REVISOES}`)
+    .select('id')
     .single();
   if (error) throw error;
-  return { ...data, revisoes: [...(data.revisoes || [])].sort((a, b) => a.numero - b.numero) };
+  return buscarConteudo(data.id);
 }
 
 /** Editar a data de estudo reagenda só as revisões pendentes (trigger no banco). */
@@ -45,10 +58,10 @@ export async function atualizarConteudo(id, { titulo, dificuldade, data_estudo }
     .from('conteudos')
     .update({ titulo: titulo.trim(), dificuldade, data_estudo })
     .eq('id', id)
-    .select(`${CAMPOS}, ${REVISOES}`)
+    .select('id')
     .single();
   if (error) throw error;
-  return { ...data, revisoes: [...(data.revisoes || [])].sort((a, b) => a.numero - b.numero) };
+  return buscarConteudo(data.id);
 }
 
 export async function excluirConteudo(id) {

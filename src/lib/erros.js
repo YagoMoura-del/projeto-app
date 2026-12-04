@@ -37,6 +37,7 @@ export const ERROS = {
   LIMITE_EMAILS: { codigo: 'AUTH-07', tipo: 'limite', titulo: 'Limite de e-mails atingido', mensagem: 'Enviamos muitos e-mails nesta hora. Aguarde alguns minutos e tente de novo.' },
   SESSAO_EXPIRADA: { codigo: 'AUTH-08', tipo: 'sessao', titulo: 'Sua sessão expirou', mensagem: 'Por segurança, entre novamente na sua conta.' },
   LINK_INVALIDO: { codigo: 'AUTH-09', tipo: 'sessao', titulo: 'Link expirado ou já usado', mensagem: 'Peça um novo link em "Esqueceu sua senha?".' },
+  EMAIL_NAO_ENVIADO: { codigo: 'AUTH-11', tipo: 'conta', titulo: 'Não foi possível enviar o e-mail', mensagem: 'O servidor de e-mails do RevisãoTech ainda não está liberado para este endereço. Fale com o responsável pelo app.' },
   CONTA_BLOQUEADA: { codigo: 'AUTH-10', tipo: 'conta', titulo: 'Conta indisponível', mensagem: 'Esta conta foi desativada ou não existe mais.' },
 
   // Conexão e servidor
@@ -77,6 +78,7 @@ const POR_CODIGO_SUPABASE = {
   flow_state_expired: ERROS.LINK_INVALIDO,
   user_banned: ERROS.CONTA_BLOQUEADA,
   user_not_found: ERROS.CONTA_BLOQUEADA,
+  email_address_not_authorized: ERROS.EMAIL_NAO_ENVIADO,
   // Códigos do Postgres (PostgREST)
   42501: ERROS.SEM_PERMISSAO,
   23514: ERROS.DADO_INVALIDO,
@@ -94,6 +96,7 @@ const POR_TEXTO = [
   [/user already registered|already been registered/i, ERROS.CONTA_EXISTE],
   [/password should be at least|weak.?password/i, ERROS.SENHA_FRACA],
   [/unable to validate email|invalid email|email address .* is invalid/i, ERROS.EMAIL_INVALIDO],
+  [/email address not authorized|not authorized to send/i, ERROS.EMAIL_NAO_ENVIADO],
   [/email rate limit|over_email_send/i, ERROS.LIMITE_EMAILS],
   [/rate limit|too many requests|security purposes/i, ERROS.MUITAS_TENTATIVAS],
   [/abort|timed? ?out|tempo esgotado/i, ERROS.TEMPO_ESGOTADO],

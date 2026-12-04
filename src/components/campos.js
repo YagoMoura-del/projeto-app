@@ -43,6 +43,7 @@ export function SeletorData({ valor, aoMudar, erro }) {
               key={rotulo}
               onPress={() => aoMudar(data)}
               accessibilityRole="radio"
+              accessibilityLabel={rotulo}
               accessibilityState={{ selected: ativo }}
               style={[styles.chip, ativo && styles.chipAtivo]}
             >
@@ -69,13 +70,14 @@ export function SeletorData({ valor, aoMudar, erro }) {
   );
 }
 
-export function CaixaSelecao({ marcado, aoMudar, children, erro }) {
+export function CaixaSelecao({ marcado, aoMudar, children, erro, rotulo }) {
   return (
     <View style={{ marginBottom: espaco.lg }}>
       <Pressable
         onPress={() => aoMudar(!marcado)}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: marcado }}
+        accessibilityLabel={rotulo}
         style={styles.caixaLinha}
       >
         <View style={[styles.caixa, marcado && styles.caixaMarcada, erro && !marcado && { borderColor: cores.perigo }]}>
