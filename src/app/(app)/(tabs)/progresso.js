@@ -3,7 +3,7 @@
  * retenção por matéria e histórico recente de revisões e focos.
  */
 import { useState } from 'react';
-import { RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import ProgressoWeb from '@/components/web/ProgressoWeb';
@@ -20,7 +20,7 @@ import {
   useDesktop,
 } from '@/components/ui';
 import { useDados } from '@/hooks/useDados';
-import { tempoRelativo } from '@/lib/datas';
+import { formatarDataCurta, tempoRelativo } from '@/lib/datas';
 import { carregarDashboard } from '@/services/dashboard';
 import { cores, espaco, fonte } from '@/theme';
 
@@ -37,6 +37,46 @@ function Subida({ texto, valor }) {
     <Text style={styles.subida}>
       <Ionicons name="arrow-up" size={12} color={cores.sucesso} /> {texto}
     </Text>
+  );
+}
+
+/** Minutos de foco por dia no período (o mesmo gráfico da versão web). */
+function GraficoFoco({ dias }) {
+  const [escolhido, setEscolhido] = useState(null);
+  if (!dias.length) return null;
+  const max = Math.max(1, ...dias.map((d) => d.minutos));
+  const total = dias.reduce((t, d) => t + d.minutos, 0);
+  const atual = escolhido ?? null;
+  const rotulo = (iso) => (iso === dias[dias.length - 1].data ? 'hoje' : formatarDataCurta(iso));
+  return (
+    <Cartao style={styles.bloco}>
+      <Text style={styles.blocoTitulo}>Foco por dia</Text>
+      <Text style={fonte.legenda}>
+        {atual ? `${rotulo(atual.data)}: ${atual.minutos} min de foco` : `${total} min no período, ${Math.round(total / dias.length)} min por dia em média. Toque numa barra.`}
+      </Text>
+      <View style={styles.grafico} accessibilityLabel={`Minutos de foco por dia: ${dias.map((d) => `${rotulo(d.data)} ${d.minutos}`).join(', ')}`}>
+        {dias.map((d, i) => (
+          <Pressable
+            key={d.data}
+            onPress={() => setEscolhido(escolhido?.data === d.data ? null : d)}
+            style={{ flex: 1, height: '100%', justifyContent: 'flex-end', paddingHorizontal: dias.length > 30 ? 0.5 : dias.length > 7 ? 1 : 4 }}
+            accessibilityLabel={`${rotulo(d.data)}: ${d.minutos} minutos`}
+          >
+            <View
+              style={{
+                height: d.minutos ? `${Math.max(4, (d.minutos / max) * 100)}%` : 2,
+                borderRadius: 3,
+                backgroundColor: escolhido?.data === d.data ? cores.primariaEscura : d.minutos ? (i === dias.length - 1 ? cores.primaria : cores.lavandaForte) : cores.borda,
+              }}
+            />
+          </Pressable>
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={fonte.legenda}>{rotulo(dias[0].data)}</Text>
+        <Text style={fonte.legenda}>hoje</Text>
+      </View>
+    </Cartao>
   );
 }
 
@@ -181,7 +221,28 @@ export default function Progresso() {
           <View style={{ flex: 1 }}>{historico}</View>
         </View>
       ) : (
-        <View style={{ gap: espaco.lg, marginTop: espaco.xl }}>
+        <View style={{ gap: espaco.lg, marginTop: espaco.lg }}>
+          <View style={styles.indicadores}>
+            <CartaoIndicador
+              compacto
+              icone="analytics"
+              corIcone={cores.alerta}
+              fundoIcone={cores.alertaClaro}
+              rotulo="No prazo"
+              valor={m.retencao === null ? '—' : `${m.retencao}%`}
+              detalhe={<Text style={fonte.legenda}>das revisões</Text>}
+            />
+            <CartaoIndicador
+              compacto
+              icone="flame"
+              corIcone={cores.perigo}
+              fundoIcone={cores.perigoClaro}
+              rotulo="Dias seguidos"
+              valor={m.diasSeguidos}
+              detalhe={<Text style={fonte.legenda}>estudando</Text>}
+            />
+          </View>
+          <GraficoFoco dias={m.focoPorDia || []} />
           {retencao}
           {historico}
         </View>
@@ -191,6 +252,7 @@ export default function Progresso() {
 }
 
 const styles = StyleSheet.create({
+  grafico: { flexDirection: 'row', height: 120, alignItems: 'flex-end' },
   cabecalho: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, marginBottom: espaco.lg },
   sub: { fontSize: 15, color: cores.textoSecundario, marginTop: 4 },
   periodos: { flexDirection: 'row', gap: espaco.sm },

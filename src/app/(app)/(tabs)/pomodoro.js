@@ -12,6 +12,7 @@ import {
   Botao,
   BotaoIcone,
   Cabecalho,
+  Cartao,
   Chip,
   Dica,
   EstadoErro,
@@ -24,7 +25,8 @@ import {
 } from '@/components/ui';
 import { Contador } from '@/components/campos';
 import { FOCOS_ATE_PAUSA_LONGA, LIMITES, MODOS, usePomodoro } from '@/contexts/PomodoroContext';
-import { formatarCronometro } from '@/lib/datas';
+import { formatarCronometro, hojeISO, paraDataISO } from '@/lib/datas';
+import { listarSessoes } from '@/services/sessoes';
 import { mensagemDeErro } from '@/lib/erros';
 import { listarTodosConteudos } from '@/services/conteudos';
 import { cores, espaco, fonte, raio } from '@/theme';
@@ -146,6 +148,33 @@ function Configuracao({ visivel, aoFechar }) {
   );
 }
 
+/** Focos registrados hoje (o mesmo bloco "Hoje" da versão web). */
+function FocoDeHoje({ atualizarEm }) {
+  const [sessoes, setSessoes] = useState([]);
+  useEffect(() => {
+    listarSessoes().then(setSessoes).catch(() => {});
+  }, [atualizarEm]);
+  const hoje = hojeISO();
+  const deHoje = sessoes.filter((x) => paraDataISO(new Date(x.concluida_em)) === hoje);
+  const minutos = deHoje.reduce((t, x) => t + x.minutos_focados, 0);
+  return (
+    <Cartao style={{ marginTop: espaco.xl }}>
+      <Text style={styles.rotulo}>Hoje</Text>
+      <Text style={styles.hojeResumo}>
+        <Text style={styles.hojeNumero}>{minutos}</Text> min de foco, em {deHoje.length} {deHoje.length === 1 ? 'sessão' : 'sessões'}
+      </Text>
+      {deHoje.slice(0, 5).map((x) => (
+        <View key={x.id} style={styles.sessao}>
+          <View style={[styles.conteudoPonto, { backgroundColor: x.conteudo?.materia?.cor_hex || cores.primaria }]} />
+          <Text style={styles.sessaoTitulo} numberOfLines={1}>{x.conteudo?.titulo}</Text>
+          <Text style={styles.sessaoMin}>{x.minutos_focados} min</Text>
+        </View>
+      ))}
+      {deHoje.length === 0 ? <Text style={fonte.legenda}>Escolha um tópico e conclua um foco para ele aparecer aqui.</Text> : null}
+    </Cartao>
+  );
+}
+
 export default function Pomodoro() {
   const p = usePomodoro();
   const desktop = useDesktop();
@@ -153,7 +182,6 @@ export default function Pomodoro() {
   const [configurando, setConfigurando] = useState(false);
   const rodando = p.status === 'rodando';
   const emFoco = p.modo === 'foco';
-  const pausaAtual = p.modo === 'longa' ? 'longa' : 'curta';
 
   const textoEstado = p.salvando
     ? 'Salvando sessão...'
@@ -165,8 +193,9 @@ export default function Pomodoro() {
 
   const chips = (
     <View style={styles.chips}>
-      <Chip icone="flash" rotulo={`Foco ${p.config.foco}min`} ativo={emFoco} onPress={() => p.alternarModo('foco')} />
-      <Chip icone="cafe" rotulo={`Pausa ${p.config[pausaAtual]}min`} ativo={!emFoco} onPress={() => p.alternarModo(pausaAtual)} />
+      <Chip icone="flash" rotulo={`Foco ${p.config.foco}`} ativo={emFoco} onPress={() => p.alternarModo('foco')} />
+      <Chip icone="cafe" rotulo={`Pausa ${p.config.curta}`} ativo={p.modo === 'curta'} onPress={() => p.alternarModo('curta')} />
+      <Chip icone="bed" rotulo={`Longa ${p.config.longa}`} ativo={p.modo === 'longa'} onPress={() => p.alternarModo('longa')} />
     </View>
   );
 
@@ -249,8 +278,19 @@ export default function Pomodoro() {
       </View>
       {anel}
       {principal}
-      <Botao titulo="Configurações" icone="settings" variante="neutro" grande onPress={() => setConfigurando(true)} style={{ marginTop: espaco.md }} />
+      <View style={{ flexDirection: 'row', gap: espaco.md, marginTop: espaco.md }}>
+        <Botao
+          titulo="Recomeçar"
+          icone="refresh"
+          variante="neutro"
+          onPress={p.resetar}
+          desabilitado={p.status === 'parado' && p.progresso === 0}
+          style={{ flex: 1 }}
+        />
+        <Botao titulo="Ajustar tempos" icone="options-outline" variante="neutro" onPress={() => setConfigurando(true)} style={{ flex: 1 }} />
+      </View>
       {aviso}
+      <FocoDeHoje atualizarEm={p.minutosRegistrados} />
       <Dica style={{ marginTop: espaco.xl }}>Dica: mantenha o foco e faça pausas regulares!</Dica>
       {p.focosConcluidos > 0 ? (
         <View style={{ alignItems: 'center', marginTop: espaco.lg }}>
@@ -263,6 +303,11 @@ export default function Pomodoro() {
 }
 
 const styles = StyleSheet.create({
+  hojeResumo: { fontSize: 14, color: cores.textoSecundario, marginBottom: espaco.sm },
+  hojeNumero: { fontSize: 22, fontWeight: '800', color: cores.texto },
+  sessao: { flexDirection: 'row', alignItems: 'center', gap: espaco.sm, paddingVertical: 8, borderTopWidth: 1, borderTopColor: cores.separador },
+  sessaoTitulo: { flex: 1, fontSize: 14, color: cores.texto },
+  sessaoMin: { fontSize: 14, fontWeight: '800', color: cores.texto },
   chips: { flexDirection: 'row', gap: espaco.sm, backgroundColor: cores.superficie, padding: 5, borderRadius: raio.pilula, borderWidth: 1, borderColor: cores.borda },
   conteudo: {
     flexDirection: 'row',

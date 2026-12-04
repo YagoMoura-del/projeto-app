@@ -10,7 +10,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { usePomodoro } from '@/contexts/PomodoroContext';
 import { diferencaEmDias, formatarCronometro } from '@/lib/datas';
-import { AcaoLinha, BotaoWeb, DISPLAY, Dificuldade, Folha, Pagina, Secao, Topo, dataPorExtenso, web } from './base';
+import { AcaoLinha, BotaoWeb, DISPLAY, Dificuldade, Folha, Pagina, Secao, Segmentos, Topo, dataPorExtenso, web } from './base';
 
 const DIA_CURTO = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const dataLocal = (iso) => {
@@ -105,10 +105,13 @@ function Linha({ revisao, hoje, aoConcluir, aoFocar, ultima }) {
       </Pressable>
       <View style={st.colDif}><Dificuldade valor={revisao.conteudo?.dificuldade} /></View>
       <Text style={[st.colPrazo, atraso > 0 && { color: web.atraso, fontWeight: '700' }]}>
-        {atraso > 0 ? `${atraso} dia${atraso > 1 ? 's' : ''} de atraso` : 'Hoje'}
+        {atraso > 0 ? `${atraso} dia${atraso > 1 ? 's' : ''} de atraso` : atraso === 0 ? 'Hoje' : atraso === -1 ? 'Amanhã' : `Em ${-atraso} dias`}
       </Text>
       <View style={st.colAcoes}>
         <AcaoLinha icone="timer-outline" rotulo="Estudar com o Pomodoro" onPress={() => aoFocar(revisao)} />
+        {atraso < 0 ? (
+          <View style={{ width: 118 }} />
+        ) : (
         <BotaoWeb
           titulo="Concluir"
           icone="checkmark"
@@ -128,6 +131,7 @@ function Linha({ revisao, hoje, aoConcluir, aoFocar, ultima }) {
           }}
           style={{ height: 36, paddingHorizontal: 14 }}
         />
+        )}
       </View>
     </View>
   );
@@ -230,10 +234,14 @@ function Semana({ m }) {
 
 /* --------------------------------- Página --------------------------------- */
 
-export default function VisaoGeralWeb({ nome, painel, metricas, hoje, aoConcluir, aoFocar, temDados }) {
+export default function VisaoGeralWeb({ nome, painel, metricas, hoje, aoConcluir, aoFocar, temDados, avisos = true }) {
   const primeiro = (nome || '').split(' ')[0];
   const agora = painel.atrasadas.length + painel.hoje.length;
   const atrasadas = painel.atrasadas.length;
+  const [filtro, setFiltro] = useState('agora');
+  const dificeis = [...painel.atrasadas, ...painel.hoje].filter((r) => r.conteudo?.dificuldade === 'dificil');
+  const proximas = [...painel.futuras].sort((a, b) => a.data_prevista.localeCompare(b.data_prevista));
+  const listaFiltrada = { atrasadas: painel.atrasadas, dificeis, proximas }[filtro];
   const apoio = !temDados
     ? 'Registre o que você estudou e o RevisãoTech monta sua agenda de revisões de 1, 7 e 30 dias.'
     : agora === 0
@@ -255,7 +263,7 @@ export default function VisaoGeralWeb({ nome, painel, metricas, hoje, aoConcluir
               style={({ hovered }) => [st.sino, hovered && { backgroundColor: web.indigoNevoa }]}
             >
               <Ionicons name="notifications-outline" size={21} color={web.tinta} />
-              {agora ? (
+              {avisos && agora ? (
                 <View style={[st.sinoContagem, atrasadas && { backgroundColor: web.atraso }]}>
                   <Text style={st.sinoContagemTexto}>{agora > 9 ? '9+' : agora}</Text>
                 </View>
@@ -272,8 +280,43 @@ export default function VisaoGeralWeb({ nome, painel, metricas, hoje, aoConcluir
 
       <View style={st.colunas}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Secao titulo="Para revisar agora" style={{ marginTop: 40 }} tour="revisar">
-            {agora === 0 ? (
+          <Secao
+            titulo="Para revisar"
+            style={{ marginTop: 40 }}
+            tour="revisar"
+            direita={
+              <Segmentos
+                rotulo="Filtrar revisões"
+                valor={filtro}
+                aoMudar={setFiltro}
+                opcoes={[
+                  { valor: 'agora', rotulo: `Agora (${agora})` },
+                  { valor: 'atrasadas', rotulo: `Atrasadas (${painel.atrasadas.length})` },
+                  { valor: 'dificeis', rotulo: `Difíceis (${dificeis.length})` },
+                  { valor: 'proximas', rotulo: `Próximos 7 dias (${painel.futuras.length})` },
+                ]}
+              />
+            }
+          >
+            {filtro !== 'agora' ? (
+              listaFiltrada.length ? (
+                <Grupo
+                  titulo={{ atrasadas: 'Atrasadas', dificeis: 'Difíceis, para hoje ou atrasadas', proximas: 'Próximos 7 dias' }[filtro]}
+                  cor={filtro === 'atrasadas' ? web.atraso : web.tinta}
+                  itens={listaFiltrada}
+                  hoje={hoje}
+                  aoConcluir={aoConcluir}
+                  aoFocar={aoFocar}
+                />
+              ) : (
+                <Folha style={st.vazio}>
+                  <Ionicons name={filtro === 'proximas' ? 'calendar-outline' : 'checkmark-done'} size={26} color={web.feito} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={st.vazioTitulo}>{filtro === 'proximas' ? 'Nada marcado para os próximos 7 dias.' : 'Nenhuma revisão neste filtro.'}</Text>
+                  </View>
+                </Folha>
+              )
+            ) : agora === 0 ? (
               <Folha style={st.vazio}>
                 <Ionicons name="checkmark-done" size={26} color={web.feito} />
                 <View style={{ flex: 1 }}>

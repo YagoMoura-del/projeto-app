@@ -36,6 +36,7 @@ import { useDados } from '@/hooks/useDados';
 import { diferencaEmDias, formatarCronometro, formatarDataCurta, hojeISO } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
 import { mascote } from '@/lib/mascote';
+import { AgendaCelular, FocoESemana } from '@/components/InicioCelular';
 import { separarPainel } from '@/lib/revisao';
 import { carregarDashboard } from '@/services/dashboard';
 import { concluirRevisao, desfazerConclusao, listarRevisoesPendentes } from '@/services/revisoes';
@@ -204,6 +205,7 @@ export default function VisaoGeral() {
         hoje={hoje}
         aoConcluir={concluir}
         aoFocar={focar}
+        avisos={avisos}
         temDados={(dados?.pendentes || []).length > 0 || (m?.totalConteudos ?? 0) > 0}
       />
     );
@@ -287,7 +289,7 @@ export default function VisaoGeral() {
         )}
       </Cartao>
       {(dados?.pendentes || []).length === 0 ? (
-        <Botao titulo="Registrar o que estudei" icone="add" onPress={() => router.navigate('/materias')} style={{ marginTop: espaco.md }} />
+        <Botao titulo="Registrar o que estudei" icone="add" onPress={() => router.navigate({ pathname: '/materias', params: { registrar: '1' } })} style={{ marginTop: espaco.md }} />
       ) : (
         <Botao titulo="Ver todas as matérias" iconeDireita="arrow-forward" onPress={() => router.navigate('/materias')} style={{ marginTop: espaco.md }} />
       )}
@@ -309,7 +311,11 @@ export default function VisaoGeral() {
           </View>
         </View>
       ) : (
-        <View style={{ marginTop: espaco.xl }}>{fila}</View>
+        <>
+          <View style={{ marginTop: espaco.xl }}>{fila}</View>
+          <AgendaCelular dias={m?.agenda || []} />
+          <FocoESemana m={m} />
+        </>
       )}
 
       <Folha visivel={!!selecionada} aoFechar={() => !concluindo && setSelecionada(null)} titulo="Revisão">

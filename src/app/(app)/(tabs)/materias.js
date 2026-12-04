@@ -2,11 +2,12 @@
  * Matérias e tópicos — CRUD de matérias (RF02), alerta de exclusão em
  * cascata (RN08) e, no desktop, registro rápido de conteúdo (RF03/RF04).
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
+  BarraProgresso,
   Botao,
   BotaoIcone,
   Campo,
@@ -14,6 +15,7 @@ import {
   Cartao,
   EstadoErro,
   EstadoVazio,
+  Folha,
   Seletor,
   SeloDificuldade,
   Tela,
@@ -24,7 +26,7 @@ import MateriasWeb from '@/components/web/MateriasWeb';
 import { useToast } from '@/contexts/ToastContext';
 import { useDados } from '@/hooks/useDados';
 import { confirmar } from '@/lib/confirmar';
-import { hojeISO } from '@/lib/datas';
+import { formatarDataCurta, hojeISO } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
 import { DIFICULDADES, LISTA_DIFICULDADES, validarDataEstudo } from '@/lib/revisao';
 import { criarConteudo } from '@/services/conteudos';
@@ -50,6 +52,18 @@ function ItemMateria({ materia, desktop, aoExcluir }) {
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={styles.itemNome} numberOfLines={1}>{materia.nome}</Text>
         <Text style={styles.itemResumo} numberOfLines={1}>{resumo(materia)}</Text>
+        {materia.revisoes_total ? (
+          <View style={styles.itemProgresso}>
+            <View style={{ flex: 1 }}>
+              <BarraProgresso valor={materia.revisoes_feitas / materia.revisoes_total} cor={materia.cor_hex} altura={5} />
+            </View>
+            <Text style={styles.itemProgressoTexto}>
+              {materia.revisoes_feitas}/{materia.revisoes_total} feitas
+              {materia.revisoes_atrasadas ? `, ${materia.revisoes_atrasadas} atrasada${materia.revisoes_atrasadas > 1 ? 's' : ''}` : ''}
+            </Text>
+          </View>
+        ) : null}
+        {materia.proxima_revisao ? <Text style={styles.itemProxima}>Próxima revisão em {formatarDataCurta(materia.proxima_revisao)}</Text> : null}
       </View>
       <BotaoIcone icone="pencil" rotulo={`Editar ${materia.nome}`} cor={cores.primaria} tamanho={18} onPress={() => router.push({ pathname: '/materia/nova', params: { editar: materia.id } })} />
       {desktop && materia.dificuldade_predominante ? <SeloDificuldade dificuldade={materia.dificuldade_predominante} /> : null}
@@ -127,6 +141,12 @@ export default function Materias() {
   const toast = useToast();
   const desktop = useDesktop();
   const { dados, setDados, carregando, atualizando, erro, recarregar, atualizar } = useDados(listarMaterias, []);
+  // ?registrar=1 abre direto o formulário "Registrar estudo" (atalho da tela inicial)
+  const { registrar } = useLocalSearchParams();
+  const [registrando, setRegistrando] = useState(false);
+  useEffect(() => {
+    if (registrar && !desktop) setRegistrando(true);
+  }, [registrar, desktop]);
 
   async function excluir(materia) {
     const extra =
@@ -218,13 +238,36 @@ export default function Materias() {
           </View>
         </View>
       ) : (
-        lista
+        <>
+          <Botao
+            titulo="Registrar estudo"
+            icone="create-outline"
+            onPress={() => setRegistrando(true)}
+            desabilitado={materias.length === 0}
+            style={{ marginBottom: espaco.lg }}
+          />
+          {lista}
+        </>
       )}
+      <Folha visivel={registrando} aoFechar={() => setRegistrando(false)} titulo="Registrar estudo">
+        <Text style={[styles.sub, { marginTop: 0, marginBottom: espaco.lg }]}>Escolha a matéria, o tópico e quando você estudou. As revisões são agendadas na hora.</Text>
+        <RegistrarConteudo
+          materias={materias}
+          semMoldura
+          aoSalvar={() => {
+            setRegistrando(false);
+            recarregar({ silencioso: true });
+          }}
+        />
+      </Folha>
     </Tela>
   );
 }
 
 const styles = StyleSheet.create({
+  itemProgresso: { flexDirection: 'row', alignItems: 'center', gap: espaco.sm, marginTop: 6 },
+  itemProgressoTexto: { fontSize: 12, color: cores.textoSuave },
+  itemProxima: { fontSize: 12, color: cores.textoSecundario, marginTop: 3 },
   cabecalho: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, marginBottom: espaco.lg },
   sub: { fontSize: 15, color: cores.textoSecundario, marginTop: 4 },
   botaoRedondo: { width: 46, height: 46, borderRadius: 23, backgroundColor: cores.primaria, alignItems: 'center', justifyContent: 'center' },

@@ -209,13 +209,26 @@ export default function MateriaDetalhe() {
         ItemSeparatorComponent={() => <View style={{ height: espaco.md }} />}
         ListHeaderComponent={
           <View>
-          <Cabecalho titulo="Tópicos estudados" voltar={voltar} />
+          <Cabecalho
+            titulo="Tópicos estudados"
+            voltar={voltar}
+            direita={
+              <BotaoIcone
+                icone="settings-outline"
+                rotulo="Editar matéria"
+                cor={cores.primaria}
+                tamanho={22}
+                onPress={() => router.push({ pathname: '/materia/nova', params: { editar: materia.id } })}
+              />
+            }
+          />
           <View style={[styles.topo, { backgroundColor: cor }]}>
             <View style={{ flex: 1 }}>
               <Text style={styles.topoTitulo} numberOfLines={2}>{materia.nome}</Text>
               <Text style={styles.topoInfo}>
-                {conteudos.length} tópico{conteudos.length === 1 ? '' : 's'} · {revisoesFeitas}/{revisoesTotal} revisões feitas
+                {conteudos.length} tópico{conteudos.length === 1 ? '' : 's'}, {revisoesFeitas}/{revisoesTotal} revisões feitas
               </Text>
+              <Text style={[styles.topoInfo, { fontSize: 13, marginTop: 2 }]}>Revisões em {descreverIntervalos(materia.revisoes)}</Text>
             </View>
             {conteudos.length > 0 ? (
               <Botao titulo="Registrar" icone="add" compacto corFundo="rgba(255,255,255,0.22)" onPress={abrirNovo} />
@@ -235,6 +248,7 @@ export default function MateriaDetalhe() {
           <Cartao>
             <View style={styles.linha}>
               <Text style={styles.titulo}>{item.titulo}</Text>
+              <BotaoIcone icone="timer-outline" rotulo={`Estudar ${item.titulo} com o Pomodoro`} cor={cores.primaria} onPress={() => focar(item)} />
               <BotaoIcone icone="create-outline" rotulo={`Editar ${item.titulo}`} onPress={() => abrirEdicao(item)} />
               <BotaoIcone icone="trash-outline" rotulo={`Excluir ${item.titulo}`} cor={cores.perigo} onPress={() => excluir(item)} />
             </View>
