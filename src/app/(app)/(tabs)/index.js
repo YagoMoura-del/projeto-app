@@ -8,6 +8,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AnelTimer from '@/components/AnelTimer';
+import VisaoGeralWeb from '@/components/web/VisaoGeralWeb';
 import {
   Avatar,
   BarraProgresso,
@@ -32,12 +33,12 @@ import { usePomodoro } from '@/contexts/PomodoroContext';
 import { usePreferencias } from '@/contexts/PreferenciasContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useDados } from '@/hooks/useDados';
-import { diferencaEmDias, formatarCronometro, formatarDataCurta, formatarMinutos, hojeISO } from '@/lib/datas';
+import { diferencaEmDias, formatarCronometro, formatarDataCurta, hojeISO } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
 import { separarPainel } from '@/lib/revisao';
 import { carregarDashboard } from '@/services/dashboard';
 import { concluirRevisao, desfazerConclusao, listarRevisoesPendentes } from '@/services/revisoes';
-import { cores, espaco, fonte, raio } from '@/theme';
+import { cores, espaco, fonte } from '@/theme';
 
 function textoIntervalo(r) {
   return `Revisão de ${r.intervalo_dias} dia${r.intervalo_dias > 1 ? 's' : ''}`;
@@ -174,6 +175,20 @@ export default function VisaoGeral() {
 
   if (carregando) return <Tela><Carregando mensagem="Montando sua visão geral..." /></Tela>;
   if (erro) return <Tela><EstadoErro mensagem={erro} aoTentarNovamente={recarregar} /></Tela>;
+
+  if (desktop) {
+    return (
+      <VisaoGeralWeb
+        nome={nome}
+        painel={painel}
+        metricas={m}
+        hoje={hoje}
+        aoConcluir={concluir}
+        aoFocar={focar}
+        temDados={(dados?.pendentes || []).length > 0 || (m?.totalConteudos ?? 0) > 0}
+      />
+    );
+  }
 
   const primeiroNome = nome.split(' ')[0];
   const atrasadas = painel.atrasadas.length;

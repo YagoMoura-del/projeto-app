@@ -39,6 +39,42 @@ export function calcularConquistas({ concluidas, minutosTotal, diasSeguidos, tot
   ];
 }
 
+/**
+ * Agenda de revisões dia a dia (usada na Visão geral do desktop).
+ * Para cada dia entre `de` e `ate` (inclusive): as revisões previstas,
+ * com a cor da matéria e o status (feita, pendente ou atrasada).
+ */
+export function calcularAgenda({ revisoes, conteudos, materias, hoje, de = -3, ate = 10 }) {
+  const corDaMateria = Object.fromEntries(materias.map((m) => [m.id, m.cor_hex]));
+  const corDoConteudo = Object.fromEntries(conteudos.map((c) => [c.id, corDaMateria[c.materia_id]]));
+  return Array.from({ length: ate - de + 1 }, (_, i) => {
+    const data = somarDias(hoje, de + i);
+    const itens = revisoes
+      .filter((r) => r.data_prevista === data)
+      .map((r) => ({
+        id: r.id,
+        cor: corDoConteudo[r.conteudo_id] || '#3B2BB3',
+        status: r.concluida_em ? 'feita' : data < hoje ? 'atrasada' : 'pendente',
+      }));
+    return {
+      data,
+      relativo: de + i, // 0 = hoje
+      itens,
+      pendentes: itens.filter((x) => x.status !== 'feita').length,
+      atrasadas: itens.filter((x) => x.status === 'atrasada').length,
+      feitas: itens.filter((x) => x.status === 'feita').length,
+    };
+  });
+}
+
+/** Minutos de foco por dia nos últimos `dias` dias (gráfico do Progresso). */
+export function focoPorDia(sessoes, hoje, dias) {
+  return Array.from({ length: dias }, (_, i) => {
+    const data = somarDias(hoje, i - dias + 1);
+    return { data, minutos: soma(sessoes.filter((x) => diaLocal(x.concluida_em) === data), 'minutos_focados') };
+  });
+}
+
 export function calcularMetricas({ materias, conteudos, revisoes, sessoes, historicoRevisoes = [], hoje, segundaISO, periodoDias = 7 }) {
   // ---- Revisões ----
   const status = revisoes.map((r) => ({ ...r, status: statusDaRevisao(r, hoje) }));
@@ -169,5 +205,7 @@ export function calcularMetricas({ materias, conteudos, revisoes, sessoes, histo
     criticas,
     historico,
     diasSeguidos,
+    agenda: calcularAgenda({ revisoes, conteudos, materias, hoje }),
+    focoPorDia: focoPorDia(sessoes, hoje, periodoDias),
   };
 }

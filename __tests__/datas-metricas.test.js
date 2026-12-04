@@ -117,3 +117,28 @@ describe('RNF07 — mensagens de erro amigáveis', () => {
     expect(mensagemDeErro({ message: 'xyz' })).toMatch(/^Algo deu errado\..*\(código ERR-00\)$/);
   });
 });
+
+describe('Agenda de revisões (Visão geral desktop)', () => {
+  const { calcularAgenda, focoPorDia } = require('@/lib/metricas');
+  const materias = [{ id: 'm1', cor_hex: '#FF0000' }];
+  const conteudos = [{ id: 'c1', materia_id: 'm1' }];
+  const revisoes = [
+    { id: 'a', conteudo_id: 'c1', data_prevista: '2026-12-02', concluida_em: null },
+    { id: 'b', conteudo_id: 'c1', data_prevista: '2026-12-02', concluida_em: '2026-12-02T10:00:00Z' },
+    { id: 'c', conteudo_id: 'c1', data_prevista: '2026-12-04', concluida_em: null },
+    { id: 'd', conteudo_id: 'c1', data_prevista: '2026-12-20', concluida_em: null },
+  ];
+  test('14 dias, de 3 dias atrás até 10 à frente, com status de cada revisão', () => {
+    const ag = calcularAgenda({ revisoes, conteudos, materias, hoje: '2026-12-04' });
+    expect(ag).toHaveLength(14);
+    expect(ag[0].data).toBe('2026-12-01');
+    expect(ag[3]).toMatchObject({ data: '2026-12-04', relativo: 0, pendentes: 1 });
+    expect(ag[1]).toMatchObject({ data: '2026-12-02', atrasadas: 1, feitas: 1, pendentes: 1 });
+    expect(ag[1].itens[0].cor).toBe('#FF0000');
+    expect(ag.some((d) => d.data === '2026-12-20')).toBe(false); // fora da janela
+  });
+  test('foco por dia soma as sessões de cada dia', () => {
+    const r = focoPorDia([{ minutos_focados: 25, concluida_em: '2026-12-04T15:00:00' }, { minutos_focados: 5, concluida_em: '2026-12-04T16:00:00' }], '2026-12-04', 3);
+    expect(r.map((x) => x.minutos)).toEqual([0, 0, 30]);
+  });
+});

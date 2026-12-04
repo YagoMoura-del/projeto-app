@@ -14,6 +14,10 @@ import { supabaseConfigurado } from '@/lib/supabase';
 import { Carregando } from '@/components/ui';
 import ConfiguracaoAusente from '@/components/ConfiguracaoAusente';
 import ConfirmacaoHost from '@/components/Confirmacao';
+import { carregarFontesWeb } from '@/components/web/base';
+
+// Fonte dos títulos na versão web (Bricolage Grotesque)
+carregarFontesWeb();
 
 function Navegacao() {
   const { carregando, recuperandoSenha, concluirRecuperacao } = useAuth();

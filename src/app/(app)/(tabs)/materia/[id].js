@@ -20,7 +20,9 @@ import {
   SeletorDificuldade,
   SeloDificuldade,
   Tela,
+  useDesktop,
 } from '@/components/ui';
+import MateriaWeb from '@/components/web/MateriaWeb';
 import { SeletorData } from '@/components/campos';
 import { usePomodoro } from '@/contexts/PomodoroContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -73,6 +75,7 @@ export default function MateriaDetalhe() {
   const { id } = useLocalSearchParams();
   const toast = useToast();
   const pomodoro = usePomodoro();
+  const desktop = useDesktop();
 
   const { dados, setDados, carregando, atualizando, erro, recarregar, atualizar } = useDados(
     async () => {
@@ -177,8 +180,26 @@ export default function MateriaDetalhe() {
     ? gerarAgenda(form.data_estudo)
     : null;
 
+  const focar = (c) => {
+    pomodoro.selecionarConteudo({ ...c, materia: { id: materia.id, nome: materia.nome, cor_hex: materia.cor_hex } });
+    router.navigate('/pomodoro');
+  };
+  const Moldura = desktop ? View : Tela;
+
   return (
-    <Tela>
+    <Moldura style={desktop ? { flex: 1 } : undefined}>
+      {desktop ? (
+        <MateriaWeb
+          materia={materia}
+          conteudos={conteudos}
+          hoje={hoje}
+          voltar={voltar}
+          aoRegistrar={abrirNovo}
+          aoEditar={abrirEdicao}
+          aoExcluir={excluir}
+          aoFocar={focar}
+        />
+      ) : (
       <FlatList
         data={conteudos}
         keyExtractor={(c) => c.id}
@@ -227,6 +248,7 @@ export default function MateriaDetalhe() {
           </Cartao>
         )}
       />
+      )}
 
       <Folha visivel={!!form} aoFechar={() => !salvando && setForm(null)} titulo={form?.id ? 'Editar tópico' : 'Registrar estudo'}>
         {form ? (
@@ -275,7 +297,7 @@ export default function MateriaDetalhe() {
           </View>
         ) : null}
       </Folha>
-    </Tela>
+    </Moldura>
   );
 }
 

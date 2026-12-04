@@ -20,6 +20,7 @@ import {
   useDesktop,
 } from '@/components/ui';
 import { SeletorData } from '@/components/campos';
+import MateriasWeb from '@/components/web/MateriasWeb';
 import { useToast } from '@/contexts/ToastContext';
 import { useDados } from '@/hooks/useDados';
 import { confirmar } from '@/lib/confirmar';
@@ -59,7 +60,7 @@ function ItemMateria({ materia, desktop, aoExcluir }) {
 }
 
 /** Painel "Registrar conteúdo" (desktop). */
-function RegistrarConteudo({ materias, aoSalvar }) {
+function RegistrarConteudo({ materias, aoSalvar, semMoldura = false }) {
   const toast = useToast();
   const [form, setForm] = useState({ titulo: '', materia_id: null, dificuldade: null, data_estudo: hojeISO() });
   const [erros, setErros] = useState({});
@@ -91,10 +92,11 @@ function RegistrarConteudo({ materias, aoSalvar }) {
     }
   }
 
+  const Moldura = semMoldura ? View : Cartao;
   return (
-    <Cartao style={{ padding: espaco.xl }}>
-      <Text style={styles.painelTitulo}>Registrar conteúdo</Text>
-      <Text style={styles.painelTexto}>Adicione um novo tópico ou conteúdo para organizar seus estudos.</Text>
+    <Moldura style={semMoldura ? null : { padding: espaco.xl }}>
+      {!semMoldura ? <Text style={styles.painelTitulo}>Registrar conteúdo</Text> : null}
+      {!semMoldura ? <Text style={styles.painelTexto}>Adicione um novo tópico ou conteúdo para organizar seus estudos.</Text> : null}
       <Campo rotulo="Nome do tópico" placeholder="Ex: Normalização 3FN" value={form.titulo} onChangeText={mudar('titulo')} erro={erros.titulo} maxLength={120} />
       <Seletor
         rotulo="Matéria"
@@ -116,7 +118,7 @@ function RegistrarConteudo({ materias, aoSalvar }) {
       <SeletorData valor={form.data_estudo === 'invalida' ? null : form.data_estudo} aoMudar={mudar('data_estudo')} erro={erros.data_estudo} />
       <Botao titulo="Salvar conteúdo" onPress={salvar} carregando={salvando} desabilitado={materias.length === 0} />
       {materias.length === 0 ? <Text style={[fonte.legenda, { textAlign: 'center', marginTop: espaco.sm }]}>Crie uma matéria primeiro.</Text> : null}
-    </Cartao>
+    </Moldura>
   );
 }
 
@@ -151,6 +153,16 @@ export default function Materias() {
 
   const novaMateria = () => router.push('/materia/nova');
   const materias = dados || [];
+
+  if (desktop) {
+    return (
+      <MateriasWeb
+        materias={materias}
+        aoExcluir={excluir}
+        formulario={<RegistrarConteudo materias={materias} aoSalvar={() => recarregar({ silencioso: true })} semMoldura />}
+      />
+    );
+  }
 
   const cabecalho = (
     <View style={styles.cabecalho}>

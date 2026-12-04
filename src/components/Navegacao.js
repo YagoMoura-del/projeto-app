@@ -5,13 +5,13 @@
  */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import Logo from '@/components/Logo';
+import { web } from '@/components/web/base';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePomodoro } from '@/contexts/PomodoroContext';
 import { confirmar } from '@/lib/confirmar';
-import { cores, espaco, raio } from '@/theme';
+import { cores } from '@/theme';
 
 /** Rótulo e ícone de cada rota, no celular e no desktop. */
 export const ITENS = {
@@ -47,7 +47,7 @@ function useNavegar({ state, emitter, navigateToTab, navigation }) {
 function MenuLateral(props) {
   const { state } = props;
   const navegar = useNavegar(props);
-  const { sair } = useAuth();
+  const { sair, nome, usuario } = useAuth();
   const { status } = usePomodoro();
 
   async function aoSair() {
@@ -62,19 +62,10 @@ function MenuLateral(props) {
 
   return (
     <View style={styles.lateral} accessibilityRole="navigation">
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
-        <Defs>
-          <LinearGradient id="menu" x1="0" y1="0" x2="0.4" y2="1">
-            <Stop offset="0" stopColor="#3A2A9E" />
-            <Stop offset="1" stopColor="#24186C" />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#menu)" />
-      </Svg>
       <View style={styles.lateralLogo}>
-        <Logo variante="vertical" tamanho={54} claro tamanhoTexto={22} />
+        <Logo variante="horizontal" tamanho={30} claro tamanhoTexto={19} />
       </View>
-      <View style={{ gap: 6, flex: 1 }}>
+      <View style={{ gap: 2, flex: 1 }}>
         {state.routes.map((rota, indice) => {
           const item = ITENS[rota.name];
           if (!item) return null;
@@ -89,22 +80,30 @@ function MenuLateral(props) {
               accessibilityState={{ selected: ativo }}
               style={({ hovered }) => [styles.lateralItem, ativo && styles.lateralItemAtivo, hovered && !ativo && { backgroundColor: 'rgba(255,255,255,0.07)' }]}
             >
-              <Ionicons name={ativo ? icone : `${icone}-outline`} size={20} color={cores.branco} />
-              <Text style={[styles.lateralTexto, ativo && { fontWeight: '800' }]}>{item.desktop}</Text>
+              <Ionicons name={ativo ? icone : `${icone}-outline`} size={19} color={ativo ? web.tinta : 'rgba(255,255,255,0.78)'} />
+              <Text style={[styles.lateralTexto, ativo && { color: web.tinta, fontWeight: '700' }]}>{item.desktop}</Text>
               {rota.name === 'pomodoro' && status === 'rodando' ? <View style={styles.bolinhaAtiva} /> : null}
             </Pressable>
           );
         })}
       </View>
-      <Pressable
-        onPress={aoSair}
-        accessibilityRole="button"
-        accessibilityLabel="Sair da conta"
-        style={({ hovered }) => [styles.lateralItem, hovered && { backgroundColor: 'rgba(255,255,255,0.07)' }]}
-      >
-        <Ionicons name="log-out-outline" size={20} color={cores.branco} />
-        <Text style={styles.lateralTexto}>Sair</Text>
-      </Pressable>
+      <View style={styles.lateralUsuario}>
+        <View style={styles.lateralAvatar}>
+          <Text style={styles.lateralAvatarTexto}>{(nome.trim().charAt(0) || '?').toUpperCase()}</Text>
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.lateralNome} numberOfLines={1}>{nome}</Text>
+          <Text style={styles.lateralEmail} numberOfLines={1}>{usuario?.email}</Text>
+        </View>
+        <Pressable
+          onPress={aoSair}
+          accessibilityRole="button"
+          accessibilityLabel="Sair da conta"
+          style={({ hovered }) => [styles.lateralSair, hovered && { backgroundColor: 'rgba(255,255,255,0.1)' }]}
+        >
+          <Ionicons name="log-out-outline" size={19} color="rgba(255,255,255,0.8)" />
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -148,11 +147,17 @@ export default function Navegacao(props) {
 }
 
 const styles = StyleSheet.create({
-  lateral: { width: 240, paddingHorizontal: espaco.lg, paddingTop: espaco.xxl, paddingBottom: espaco.xl, overflow: 'hidden' },
-  lateralLogo: { alignItems: 'center', marginBottom: espaco.xxl + 8 },
-  lateralItem: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, paddingVertical: 12, paddingHorizontal: espaco.lg, borderRadius: raio.md },
-  lateralItemAtivo: { backgroundColor: cores.menuAtivo },
-  lateralTexto: { color: cores.branco, fontSize: 15, fontWeight: '600', flex: 1 },
+  lateral: { width: 248, backgroundColor: web.menu, paddingHorizontal: 14, paddingTop: 26, paddingBottom: 16 },
+  lateralLogo: { paddingHorizontal: 10, marginBottom: 34 },
+  lateralItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10 },
+  lateralItemAtivo: { backgroundColor: '#FFFFFF' },
+  lateralTexto: { color: 'rgba(255,255,255,0.86)', fontSize: 15, fontWeight: '600', flex: 1 },
+  lateralUsuario: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 14, paddingHorizontal: 4, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)' },
+  lateralAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#5B4BD6', alignItems: 'center', justifyContent: 'center' },
+  lateralAvatarTexto: { color: '#fff', fontWeight: '800', fontSize: 15 },
+  lateralNome: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  lateralEmail: { color: 'rgba(255,255,255,0.6)', fontSize: 12 },
+  lateralSair: { padding: 8, borderRadius: 8 },
   bolinhaAtiva: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#FF6B8A' },
   bolinhaIcone: { position: 'absolute', top: -2, right: -4 },
   inferior: {

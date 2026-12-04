@@ -84,12 +84,34 @@ export function rotuloRevisao(revisao) {
 export function resumirMateria(conteudos, hoje = hojeISO()) {
   const contagem = { facil: 0, medio: 0, dificil: 0 };
   let revisoesHoje = 0;
+  let atrasadas = 0;
+  let feitas = 0;
+  let total = 0;
+  let proxima = null;
   for (const c of conteudos) {
     contagem[c.dificuldade] = (contagem[c.dificuldade] || 0) + 1;
-    revisoesHoje += (c.revisoes || []).filter((r) => !r.concluida_em && r.data_prevista <= hoje).length;
+    for (const r of c.revisoes || []) {
+      total += 1;
+      if (r.concluida_em) {
+        feitas += 1;
+        continue;
+      }
+      if (r.data_prevista <= hoje) revisoesHoje += 1;
+      if (r.data_prevista < hoje) atrasadas += 1;
+      if (r.data_prevista > hoje && (!proxima || r.data_prevista < proxima)) proxima = r.data_prevista;
+    }
   }
   const predominante = conteudos.length
     ? ['dificil', 'medio', 'facil'].reduce((melhor, d) => (contagem[d] > contagem[melhor] ? d : melhor), 'dificil')
     : null;
-  return { total_conteudos: conteudos.length, revisoes_hoje: revisoesHoje, dificuldade_predominante: predominante };
+  return {
+    total_conteudos: conteudos.length,
+    revisoes_hoje: revisoesHoje,
+    dificuldade_predominante: predominante,
+    // usados na tabela de matérias da versão web
+    revisoes_atrasadas: atrasadas,
+    revisoes_feitas: feitas,
+    revisoes_total: total,
+    proxima_revisao: proxima,
+  };
 }

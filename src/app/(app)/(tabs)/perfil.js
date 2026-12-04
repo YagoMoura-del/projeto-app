@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import PerfilWeb from '@/components/web/PerfilWeb';
 import Logo from '@/components/Logo';
 import {
   Avatar,
@@ -66,7 +67,7 @@ function Medalha({ conquista, tamanho = 52 }) {
 
 export default function Perfil() {
   const { usuario, nome, sair, atualizarNome } = useAuth();
-  const { status, somAtivo, setSomAtivo } = usePomodoro();
+  const { status, somAtivo, setSomAtivo, testarSom } = usePomodoro();
   const { avisos, definir } = usePreferencias();
   const toast = useToast();
   const desktop = useDesktop();
@@ -218,49 +219,23 @@ export default function Perfil() {
 
   if (desktop) {
     return (
-      <Tela rolar>
-        <Cabecalho titulo="Meu perfil" direita={<Avatar nome={nome} tamanho={40} />} />
-        <View style={styles.linhaDesktop}>
-          <View style={{ flex: 1.2, gap: espaco.xl }}>
-            <Cartao style={styles.cartaoPerfil}>
-              <Avatar nome={nome} tamanho={84} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.nome}>{nome}</Text>
-                <Text style={styles.papel}>Estudante</Text>
-                <Text style={fonte.legenda} numberOfLines={1} ellipsizeMode="middle">{usuario?.email}</Text>
-              </View>
-              <Botao titulo="Editar perfil" variante="contorno" compacto onPress={editarPerfil} />
-            </Cartao>
-            {nivel}
-            <View>
-              <View style={styles.secaoTopo}>
-                <Text style={styles.secao}>Conquistas</Text>
-                <Pressable onPress={() => setFolha('conquistas')} accessibilityRole="button" style={styles.verTodas}>
-                  <Text style={styles.verTodasTexto}>Ver todas</Text>
-                  <Ionicons name="arrow-forward" size={15} color={cores.primaria} />
-                </Pressable>
-              </View>
-              <Cartao style={styles.medalhas}>
-                {conquistas.map((c) => (
-                  <Medalha key={c.id} conquista={c} />
-                ))}
-              </Cartao>
-            </View>
-          </View>
-          <View style={{ flex: 1, gap: espaco.xl }}>
-            <View>
-              <Text style={[styles.secao, { marginBottom: espaco.md }]}>Configurações</Text>
-              <Cartao style={{ paddingVertical: espaco.sm }}>{configuracoes}</Cartao>
-            </View>
-            <View>
-              <Text style={[styles.secao, { marginBottom: espaco.md }]}>Privacidade e dados (LGPD)</Text>
-              <Cartao style={{ paddingVertical: espaco.sm }}>{privacidade}</Cartao>
-            </View>
-            <Botao titulo="Sair da conta" icone="log-out-outline" variante="perigo" onPress={aoSair} carregando={ocupado === 'sair'} />
-          </View>
-        </View>
-        {folhas}
-      </Tela>
+      <PerfilWeb
+        nome={nome}
+        email={usuario?.email}
+        m={m}
+        novoNome={novoNome}
+        setNovoNome={setNovoNome}
+        salvarNome={salvarNome}
+        ocupado={ocupado}
+        avisos={avisos}
+        aoMudarAvisos={(v) => definir('avisos', v)}
+        som={somAtivo}
+        aoMudarSom={setSomAtivo}
+        testarSom={testarSom}
+        aoSair={aoSair}
+        aoExportar={aoExportar}
+        aoExcluirConta={aoExcluirConta}
+      />
     );
   }
 

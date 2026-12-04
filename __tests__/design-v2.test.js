@@ -16,7 +16,15 @@ describe('resumirMateria — "6 tópicos • 1 revisão hoje" + selo de dificuld
       ],
       HOJE
     );
-    expect(r).toEqual({ total_conteudos: 3, revisoes_hoje: 2, dificuldade_predominante: 'facil' });
+    expect(r).toEqual({
+      total_conteudos: 3,
+      revisoes_hoje: 2,
+      dificuldade_predominante: 'facil',
+      revisoes_atrasadas: 1,
+      revisoes_feitas: 1,
+      revisoes_total: 5,
+      proxima_revisao: '2026-12-01',
+    });
   });
   test('empate de dificuldade fica com a mais difícil; matéria vazia não tem selo', () => {
     expect(resumirMateria([{ dificuldade: 'facil' }, { dificuldade: 'dificil' }], HOJE).dificuldade_predominante).toBe('dificil');

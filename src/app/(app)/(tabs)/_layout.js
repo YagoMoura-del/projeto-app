@@ -6,6 +6,7 @@ import { Tabs } from 'expo-router';
 import Navegacao from '@/components/Navegacao';
 import { useDesktop } from '@/components/ui';
 import { cores } from '@/theme';
+import { web } from '@/components/web/base';
 
 export default function TabsLayout() {
   const desktop = useDesktop();
@@ -16,7 +17,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarPosition: desktop ? 'left' : 'bottom',
-        sceneStyle: { backgroundColor: cores.fundo },
+        sceneStyle: { backgroundColor: desktop ? web.fundo : cores.fundo },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Visão geral' }} />

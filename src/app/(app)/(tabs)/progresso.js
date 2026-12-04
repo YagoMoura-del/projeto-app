@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import ProgressoWeb from '@/components/web/ProgressoWeb';
 import {
   BarraProgresso,
   Botao,
@@ -49,6 +50,8 @@ export default function Progresso() {
 
   if (carregando && !m) return <Tela><Carregando mensagem="Calculando sua evolução..." /></Tela>;
   if (erro) return <Tela><EstadoErro mensagem={erro} aoTentarNovamente={recarregar} /></Tela>;
+
+  if (desktop) return <ProgressoWeb m={m} periodo={periodo} aoMudarPeriodo={setPeriodo} />;
 
   const semDados = m.porMateria.length === 0;
 

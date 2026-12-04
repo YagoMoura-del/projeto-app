@@ -8,6 +8,7 @@ import LayoutEntrada from '@/components/LayoutEntrada';
 import { useAuth } from '@/contexts/AuthContext';
 import { explicarErro } from '@/lib/erros';
 import { cores, espaco } from '@/theme';
+import { DISPLAY } from '@/components/web/base';
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -106,7 +107,7 @@ export default function Cadastro() {
 }
 
 const styles = StyleSheet.create({
-  titulo: { fontSize: 28, fontWeight: '800', color: cores.texto, letterSpacing: -0.8 },
+  titulo: { fontFamily: DISPLAY, fontSize: 28, fontWeight: '800', color: cores.texto, letterSpacing: -0.8 },
   subtitulo: { fontSize: 15, color: cores.textoSecundario, marginTop: 6, marginBottom: espaco.xl, lineHeight: 22 },
   aceite: { color: cores.textoSecundario, fontSize: 14, lineHeight: 20 },
   rodape: { flexDirection: 'row', justifyContent: 'center', marginTop: espaco.xl, flexWrap: 'wrap' },

@@ -3,12 +3,14 @@
  * - Desktop: painel da marca à esquerda (lavanda) + formulário à direita.
  * - Celular: logo grande no topo, formulário abaixo e ondas no rodapé.
  */
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import Logo from '@/components/Logo';
-import { Brilho, Ondas } from '@/components/Ilustracao';
+import { Ondas } from '@/components/Ilustracao';
 import { EvitarTeclado, useDesktop } from '@/components/ui';
+import CurvaMemoria from '@/components/web/CurvaMemoria';
+import { DISPLAY, web } from '@/components/web/base';
 import { cores, espaco } from '@/theme';
 
 function FundoLavanda() {
@@ -27,20 +29,23 @@ function FundoLavanda() {
 
 export default function LayoutEntrada({ children, slogan = 'Estude hoje. Lembre por mais tempo.' }) {
   const desktop = useDesktop();
+  const { width } = useWindowDimensions();
 
   if (desktop) {
     return (
       <View style={styles.desktop}>
         <View style={styles.painelMarca}>
-          <FundoLavanda />
-          <Brilho tamanho={22} style={{ position: 'absolute', top: '16%', left: '14%' }} />
-          <Brilho tamanho={14} style={{ position: 'absolute', top: '26%', right: '18%' }} />
-          <Logo variante="vertical" tamanho={150} tamanhoTexto={56} />
-          <Text style={styles.slogan}>{slogan}</Text>
-          <Ondas altura={200} style={styles.ondas} intensidade={0.9} />
+          <Logo tamanho={32} tamanhoTexto={20} claro />
+          <View style={{ flex: 1, justifyContent: 'center' }}>
+            <Text style={styles.marcaTitulo}>Revise no dia certo e lembre por mais tempo.</Text>
+            <Text style={styles.marcaTexto}>Revisões marcadas para 1, 7 e 30 dias depois de cada estudo.</Text>
+            <View style={{ marginTop: 36 }}>
+              <CurvaMemoria largura={Math.min(460, width * 0.4)} altura={220} claro />
+            </View>
+          </View>
         </View>
         <ScrollView style={styles.painelForm} contentContainerStyle={styles.painelFormConteudo} keyboardShouldPersistTaps="handled">
-          <View style={{ width: '100%', maxWidth: 440 }}>{children}</View>
+          <View style={{ width: '100%', maxWidth: 400 }}>{children}</View>
         </ScrollView>
       </View>
     );
@@ -68,7 +73,9 @@ export default function LayoutEntrada({ children, slogan = 'Estude hoje. Lembre 
 
 const styles = StyleSheet.create({
   desktop: { flex: 1, flexDirection: 'row', backgroundColor: cores.superficie },
-  painelMarca: { flex: 1.1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', paddingBottom: 80 },
+  painelMarca: { flex: 1, backgroundColor: web.menu, paddingHorizontal: 56, paddingVertical: 40, overflow: 'hidden' },
+  marcaTitulo: { fontFamily: DISPLAY, fontSize: 44, lineHeight: 50, fontWeight: '700', color: '#fff', letterSpacing: -1.2, maxWidth: 500 },
+  marcaTexto: { fontSize: 18, lineHeight: 27, color: 'rgba(255,255,255,0.72)', marginTop: 16, maxWidth: 440 },
   slogan: { fontSize: 22, color: cores.textoSecundario, textAlign: 'center', marginTop: espaco.lg, lineHeight: 30 },
   ondas: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   painelForm: { flex: 1, backgroundColor: cores.superficie },

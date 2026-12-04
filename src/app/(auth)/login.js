@@ -7,6 +7,7 @@ import LayoutEntrada from '@/components/LayoutEntrada';
 import { useAuth } from '@/contexts/AuthContext';
 import { explicarErro } from '@/lib/erros';
 import { cores, espaco } from '@/theme';
+import { DISPLAY } from '@/components/web/base';
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -106,7 +107,7 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  titulo: { fontSize: 30, fontWeight: '800', color: cores.texto, letterSpacing: -0.8 },
+  titulo: { fontFamily: DISPLAY, fontSize: 30, fontWeight: '800', color: cores.texto, letterSpacing: -0.8 },
   subtitulo: { fontSize: 16, color: cores.textoSecundario, marginTop: 6, marginBottom: espaco.xl },
   esqueci: { alignSelf: 'flex-end', color: cores.primaria, fontWeight: '700', fontSize: 14, textDecorationLine: 'underline' },
   rodape: { flexDirection: 'row', justifyContent: 'center', marginTop: espaco.xl, flexWrap: 'wrap' },

@@ -7,39 +7,27 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AnelTimer from '@/components/AnelTimer';
+import PomodoroWeb from '@/components/web/PomodoroWeb';
 import {
-  Avatar,
   Botao,
   BotaoIcone,
   Cabecalho,
-  Cartao,
   Chip,
   Dica,
   EstadoErro,
   EstadoVazio,
   Folha,
   LinhaInterruptor,
-  MiniBarras,
   Selo,
   Tela,
   useDesktop,
 } from '@/components/ui';
 import { Contador } from '@/components/campos';
-import { useAuth } from '@/contexts/AuthContext';
 import { FOCOS_ATE_PAUSA_LONGA, LIMITES, MODOS, usePomodoro } from '@/contexts/PomodoroContext';
-import { useDados } from '@/hooks/useDados';
 import { formatarCronometro } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
 import { listarTodosConteudos } from '@/services/conteudos';
-import { carregarDashboard } from '@/services/dashboard';
 import { cores, espaco, fonte, raio } from '@/theme';
-
-/** 150 → { valor: '2h 30', unidade: 'min' } no estilo do mockup ("2h 30min"). */
-function partesTempo(minutos) {
-  const m = Math.round(minutos || 0);
-  if (m < 60) return [`${m}`, 'min'];
-  return [`${Math.floor(m / 60)}h ${m % 60}`, 'min'];
-}
 
 function SeletorConteudo({ visivel, aoFechar, aoEscolher, selecionadoId }) {
   const [estado, setEstado] = useState({ carregando: false, erro: null, itens: [] });
@@ -158,53 +146,8 @@ function Configuracao({ visivel, aoFechar }) {
   );
 }
 
-function PainelProgresso({ atualizarEm }) {
-  const { dados, recarregar } = useDados(() => carregarDashboard(), []);
-  useEffect(() => {
-    if (atualizarEm) recarregar({ silencioso: true });
-  }, [atualizarEm, recarregar]);
-  const [hojeV, hojeU] = partesTempo(dados?.minutosHoje);
-  const [semV, semU] = partesTempo(dados?.minutosSemana);
-  const variacao = dados?.variacaoFocoSemana;
-  const barras = dados?.ultimos7Dias ?? [0, 0, 0, 0, 0, 0, 0];
-  return (
-    <View style={{ gap: espaco.lg }}>
-      <Text style={styles.tituloCartao}>Seu progresso</Text>
-      <Cartao style={styles.progressoCartao}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.progressoRotulo}>Hoje</Text>
-          <Text style={styles.progressoValor}>
-            {hojeV}
-            <Text style={styles.progressoUnidade}>{hojeU}</Text>
-          </Text>
-          <Text style={fonte.legenda}>Tempo de estudo</Text>
-        </View>
-        <MiniBarras valores={barras.slice(-4)} altura={56} largura={14} />
-      </Cartao>
-      <Cartao style={styles.progressoCartao}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.progressoRotulo}>Esta semana</Text>
-          <Text style={styles.progressoValor}>
-            {semV}
-            <Text style={styles.progressoUnidade}>{semU}</Text>
-          </Text>
-          {variacao !== null && variacao !== undefined ? (
-            <Text style={{ color: variacao >= 0 ? cores.sucesso : cores.perigo, fontWeight: '700', fontSize: 13 }}>
-              {variacao >= 0 ? '↑' : '↓'} {Math.abs(variacao)}%
-            </Text>
-          ) : (
-            <Text style={fonte.legenda}>Tempo líquido</Text>
-          )}
-        </View>
-        <MiniBarras valores={barras} altura={56} largura={10} />
-      </Cartao>
-    </View>
-  );
-}
-
 export default function Pomodoro() {
   const p = usePomodoro();
-  const { nome } = useAuth();
   const desktop = useDesktop();
   const [escolhendo, setEscolhendo] = useState(false);
   const [configurando, setConfigurando] = useState(false);
@@ -285,35 +228,10 @@ export default function Pomodoro() {
 
   if (desktop) {
     return (
-      <Tela rolar>
-        <Cabecalho
-          titulo="Pomodoro"
-          subtitulo="Concentre-se e estude com eficiência."
-          direita={
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.md }}>
-              <BotaoIcone icone="settings-outline" rotulo="Configurações do Pomodoro" cor={cores.texto} tamanho={22} onPress={() => setConfigurando(true)} />
-              <Avatar nome={nome} tamanho={40} onPress={() => router.navigate('/perfil')} />
-            </View>
-          }
-        />
-        <View style={styles.linhaDesktop}>
-          <Cartao style={{ flex: 1.5, padding: espaco.xl, alignItems: 'center' }}>
-            {chips}
-            <View style={{ marginTop: espaco.lg }}>{conteudo}</View>
-            {anel}
-            <View style={{ flexDirection: 'row', gap: espaco.md, width: '100%', maxWidth: 420 }}>
-              {principal}
-              <Botao titulo="Resetar" icone="refresh" variante="contorno" grande onPress={p.resetar} desabilitado={p.status === 'parado' && p.progresso === 0} style={{ flex: 1 }} />
-            </View>
-            {aviso}
-          </Cartao>
-          <View style={{ flex: 1 }}>
-            <PainelProgresso atualizarEm={p.minutosRegistrados} />
-          </View>
-        </View>
-        <Dica style={{ marginTop: espaco.xl }}>Dica: faça pausas regulares para manter o foco por mais tempo!</Dica>
-        {modais}
-      </Tela>
+      <View style={{ flex: 1 }}>
+        <PomodoroWeb aoConfigurar={() => setConfigurando(true)} />
+        <Configuracao visivel={configurando} aoFechar={() => setConfigurando(false)} />
+      </View>
     );
   }
 

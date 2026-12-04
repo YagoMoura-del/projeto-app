@@ -11,6 +11,7 @@ import LayoutEntrada from '@/components/LayoutEntrada';
 import { useAuth } from '@/contexts/AuthContext';
 import { explicarErro } from '@/lib/erros';
 import { cores, espaco } from '@/theme';
+import { DISPLAY } from '@/components/web/base';
 
 export default function RedefinirSenha() {
   const { session, redefinirSenha } = useAuth();
@@ -59,6 +60,6 @@ export default function RedefinirSenha() {
 }
 
 const styles = StyleSheet.create({
-  titulo: { fontSize: 28, fontWeight: '800', color: cores.texto, letterSpacing: -0.8, marginBottom: espaco.sm },
+  titulo: { fontFamily: DISPLAY, fontSize: 28, fontWeight: '800', color: cores.texto, letterSpacing: -0.8, marginBottom: espaco.sm },
   subtitulo: { fontSize: 15, color: cores.textoSecundario, marginBottom: espaco.xl, lineHeight: 22 },
 });
