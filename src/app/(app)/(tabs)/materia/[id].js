@@ -223,7 +223,7 @@ export default function MateriaDetalhe() {
             }
           />
           <View style={[styles.topo, { backgroundColor: cor }]}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 170 }}>
               <Text style={styles.topoTitulo} numberOfLines={2}>{materia.nome}</Text>
               <Text style={styles.topoInfo}>
                 {conteudos.length} tópico{conteudos.length === 1 ? '' : 's'}, {revisoesFeitas}/{revisoesTotal} revisões feitas
@@ -317,7 +317,7 @@ export default function MateriaDetalhe() {
 }
 
 const styles = StyleSheet.create({
-  topo: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, borderRadius: raio.lg, padding: espaco.xl, marginBottom: espaco.lg },
+  topo: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espaco.md, borderRadius: raio.lg, padding: espaco.xl, marginBottom: espaco.lg },
   topoTitulo: { fontSize: 24, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.4 },
   topoInfo: { color: 'rgba(255,255,255,0.88)', marginTop: 4, fontWeight: '600' },
   linha: { flexDirection: 'row', alignItems: 'center', gap: espaco.xs },

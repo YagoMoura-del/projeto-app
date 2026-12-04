@@ -249,7 +249,7 @@ export default function Perfil() {
       </Text>
       <Pressable onPress={() => setFolha('conquistas')} accessibilityRole="button" accessibilityLabel="Ver conquistas" style={styles.medalhas}>
         {conquistas.map((c) => (
-          <Medalha key={c.id} id={c.id} ok={c.ok} tamanho={44} />
+          <Medalha key={c.id} id={c.id} ok={c.ok} tamanho={40} />
         ))}
       </Pressable>
     </Cartao>
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
   secao: { fontSize: 18, fontWeight: '800', color: cores.texto },
   verTodas: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   verTodasTexto: { color: cores.primaria, fontWeight: '700' },
-  medalhas: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: espaco.sm, marginTop: espaco.md },
+  medalhas: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', rowGap: espaco.sm, marginTop: espaco.md },
   medalha: { alignItems: 'center', justifyContent: 'center' },
   conquistaLinha: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, paddingVertical: espaco.sm },
   conquistaTitulo: { fontSize: 15, fontWeight: '800', color: cores.texto },

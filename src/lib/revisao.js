@@ -13,9 +13,9 @@ import { diferencaEmDias, hojeISO, somarDias } from './datas';
 export const INTERVALOS_DIAS = [1, 7, 30];
 
 export const DIFICULDADES = {
-  facil: { rotulo: 'Fácil', cor: '#16A34A', fundo: '#DCFCE7', peso: 1 },
-  medio: { rotulo: 'Médio', cor: '#D97706', fundo: '#FEF3C7', peso: 2 },
-  dificil: { rotulo: 'Difícil', cor: '#DC2626', fundo: '#FEE2E2', peso: 3 },
+  facil: { rotulo: 'Fácil', cor: '#15803D', fundo: '#DCFCE7', peso: 1 },
+  medio: { rotulo: 'Médio', cor: '#A1490A', fundo: '#FEF3C7', peso: 2 },
+  dificil: { rotulo: 'Difícil', cor: '#B91C1C', fundo: '#FEE2E2', peso: 3 },
 };
 
 export const LISTA_DIFICULDADES = Object.keys(DIFICULDADES);

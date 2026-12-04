@@ -2,9 +2,9 @@
  * Pomodoro configurável (RF08) vinculado a um tópico (RF09).
  * A lógica do tempo fica em contexts/PomodoroContext.js.
  */
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AnelTimer from '@/components/AnelTimer';
 import PomodoroWeb from '@/components/web/PomodoroWeb';
@@ -151,9 +151,11 @@ function Configuracao({ visivel, aoFechar }) {
 /** Focos registrados hoje (o mesmo bloco "Hoje" da versão web). */
 function FocoDeHoje({ atualizarEm }) {
   const [sessoes, setSessoes] = useState([]);
-  useEffect(() => {
-    listarSessoes().then(setSessoes).catch(() => {});
-  }, [atualizarEm]);
+  useFocusEffect(
+    useCallback(() => {
+      listarSessoes().then(setSessoes).catch(() => {});
+    }, [atualizarEm])
+  );
   const hoje = hojeISO();
   const deHoje = sessoes.filter((x) => paraDataISO(new Date(x.concluida_em)) === hoje);
   const minutos = deHoje.reduce((t, x) => t + x.minutos_focados, 0);
@@ -180,6 +182,8 @@ export default function Pomodoro() {
   const desktop = useDesktop();
   const [escolhendo, setEscolhendo] = useState(false);
   const [configurando, setConfigurando] = useState(false);
+  const { width } = useWindowDimensions();
+  const estreito = width < 380; // celulares pequenos: os 3 modos cabem sem os ícones
   const rodando = p.status === 'rodando';
   const emFoco = p.modo === 'foco';
 
@@ -193,9 +197,9 @@ export default function Pomodoro() {
 
   const chips = (
     <View style={styles.chips}>
-      <Chip icone="flash" rotulo={`Foco ${p.config.foco}`} ativo={emFoco} onPress={() => p.alternarModo('foco')} />
-      <Chip icone="cafe" rotulo={`Pausa ${p.config.curta}`} ativo={p.modo === 'curta'} onPress={() => p.alternarModo('curta')} />
-      <Chip icone="bed" rotulo={`Longa ${p.config.longa}`} ativo={p.modo === 'longa'} onPress={() => p.alternarModo('longa')} />
+      <Chip icone={estreito ? undefined : 'flash'} rotulo={`Foco ${p.config.foco}`} ativo={emFoco} onPress={() => p.alternarModo('foco')} />
+      <Chip icone={estreito ? undefined : 'cafe'} rotulo={`Pausa ${p.config.curta}`} ativo={p.modo === 'curta'} onPress={() => p.alternarModo('curta')} />
+      <Chip icone={estreito ? undefined : 'bed'} rotulo={`Longa ${p.config.longa}`} ativo={p.modo === 'longa'} onPress={() => p.alternarModo('longa')} />
     </View>
   );
 

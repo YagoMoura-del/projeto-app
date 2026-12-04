@@ -28,7 +28,8 @@
       "shortName": "RevisãoTech",
       "lang": "pt-BR",
       "themeColor": "#3B2BB3",
-      "backgroundColor": "#F4F2FE"
+      "backgroundColor": "#F4F2FE",
+      "description": "RevisãoTech: registre o que estudou e revise no dia certo, com revisões em 1, 7 e 30 dias, Pomodoro e acompanhamento do progresso."
     },
     "plugins": [
       "expo-router",

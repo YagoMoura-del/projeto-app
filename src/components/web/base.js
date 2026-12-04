@@ -18,7 +18,7 @@ export const web = criarCores(
   {
     tinta: '#17123F',
     tintaSuave: '#55507A',
-    tintaFraca: '#8A86A8',
+    tintaFraca: '#6B6790',
     indigo: '#3B2BB3',
     indigoEscuro: '#2A1E8C',
     indigoNevoa: '#ECEAFB',
@@ -33,12 +33,12 @@ export const web = criarCores(
     hoverSuave: '#F7F6FC',
     segmentos: '#E8E6F3',
     barra: '#A99FEA',
-    atraso: '#D93F4C',
+    atraso: '#C4303F',
     atrasoNevoa: '#FBE9EB',
     atrasoBorda: '#F0C6CB',
-    feito: '#1E9E6A',
+    feito: '#15805A',
     feitoNevoa: '#E4F5EC',
-    medio: '#C27A0E',
+    medio: '#9A5F06',
     pausa: '#0F9F8A',
     destaque: '#F2A93B',
     avisoFundo: '#FFF4E2',
@@ -159,6 +159,11 @@ const CSS_ANIMACOES = `
 
 [role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"] {
   transition: background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease, transform .12s ease, box-shadow .16s ease;
+}
+/* Foco do teclado (Tab): contorno visível só para quem navega pelo teclado */
+[role="button"]:focus-visible, [role="link"]:focus-visible, [role="tab"]:focus-visible, [role="radio"]:focus-visible,
+[role="switch"]:focus-visible, [role="checkbox"]:focus-visible, a:focus-visible, input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--rt-c-primaria); outline-offset: 2px; border-radius: 10px;
 }
 [data-linha] { transition: background-color .16s ease; }
 [data-linha]:hover { background-color: var(--rt-w-hover); }

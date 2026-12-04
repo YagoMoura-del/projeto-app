@@ -48,6 +48,8 @@ export default function Privacidade() {
           title: 'Política de privacidade',
           headerShadowVisible: false,
           headerStyle: { backgroundColor: cores.fundo },
+          headerTintColor: cores.texto,
+          headerTitleStyle: { color: cores.texto, fontWeight: '800' },
           headerLeft: () => <BotaoIcone icone="arrow-back" rotulo="Voltar" cor={cores.texto} onPress={voltar} />,
         }}
       />

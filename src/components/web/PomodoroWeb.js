@@ -3,9 +3,9 @@
  * Esquerda: cronômetro grande, modos e controles.
  * Direita: escolha do tópico direto na tela e o foco de hoje.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { FOCOS_ATE_PAUSA_LONGA, usePomodoro } from '@/contexts/PomodoroContext';
 import { formatarCronometro, hojeISO, paraDataISO } from '@/lib/datas';
@@ -16,15 +16,18 @@ import { BotaoWeb, DISPLAY, Folha, Pagina, Secao, Segmentos, Topo, web } from '.
 function EscolhaTopico() {
   const p = usePomodoro();
   const [itens, setItens] = useState(null);
-  useEffect(() => {
-    let ativo = true;
-    listarTodosConteudos()
-      .then((l) => ativo && setItens(l))
-      .catch(() => ativo && setItens([]));
-    return () => {
-      ativo = false;
-    };
-  }, []);
+  // Recarrega sempre que a tela volta a aparecer (um tópico pode ter sido registrado em outra tela)
+  useFocusEffect(
+    useCallback(() => {
+      let ativo = true;
+      listarTodosConteudos()
+        .then((l) => ativo && setItens(l))
+        .catch(() => ativo && setItens((atual) => atual || []));
+      return () => {
+        ativo = false;
+      };
+    }, [])
+  );
 
   if (!itens) return <View style={{ padding: 24 }}><ActivityIndicator color={web.indigo} /></View>;
   if (!itens.length) {
@@ -72,9 +75,11 @@ function EscolhaTopico() {
 
 function FocoDeHoje({ atualizarEm }) {
   const [sessoes, setSessoes] = useState([]);
-  useEffect(() => {
-    listarSessoes().then(setSessoes).catch(() => {});
-  }, [atualizarEm]);
+  useFocusEffect(
+    useCallback(() => {
+      listarSessoes().then(setSessoes).catch(() => {});
+    }, [atualizarEm])
+  );
   const hoje = hojeISO();
   const deHoje = sessoes.filter((x) => paraDataISO(new Date(x.concluida_em)) === hoje);
   const minutos = deHoje.reduce((t, x) => t + x.minutos_focados, 0);

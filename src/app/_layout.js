@@ -5,7 +5,8 @@
  * - (auth)/_layout → com sessão, redireciona para / (Hoje)
  */
 import { useEffect } from 'react';
-import { router, Stack } from 'expo-router';
+import { router, Stack, usePathname } from 'expo-router';
+import { Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
@@ -22,6 +23,43 @@ import { cores } from '@/theme';
 // Fonte dos títulos na versão web (Bricolage Grotesque) e tema claro/escuro
 carregarFontesWeb();
 iniciarTema();
+
+const TITULOS = [
+  [/^\/$/, 'Visão geral'],
+  [/^\/materias/, 'Matérias'],
+  [/^\/materia\/nova/, 'Nova matéria'],
+  [/^\/materia\//, 'Matéria'],
+  [/^\/pomodoro/, 'Pomodoro'],
+  [/^\/progresso/, 'Progresso'],
+  [/^\/perfil/, 'Configurações'],
+  [/^\/notificacoes/, 'Avisos'],
+  [/^\/login/, 'Entrar'],
+  [/^\/cadastro/, 'Criar conta'],
+  [/^\/recuperar-senha/, 'Recuperar senha'],
+  [/^\/redefinir-senha/, 'Nova senha'],
+  [/^\/privacidade/, 'Política de privacidade'],
+];
+
+/** Título da aba do navegador de acordo com a tela (ex.: "Matérias · RevisãoTech"). */
+let tituloDesejado = null;
+let observando = false;
+function TituloDaPagina() {
+  const caminho = usePathname();
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const achado = TITULOS.find(([re]) => re.test(caminho));
+    tituloDesejado = achado ? `${achado[1]} | RevisãoTech` : 'RevisãoTech, revisão espaçada para estudar melhor';
+    document.title = tituloDesejado;
+    // A navegação das abas reescreve o título logo depois: este observador devolve o nosso
+    if (!observando) {
+      observando = true;
+      new MutationObserver(() => {
+        if (tituloDesejado && document.title !== tituloDesejado) document.title = tituloDesejado;
+      }).observe(document.head, { subtree: true, childList: true, characterData: true });
+    }
+  }, [caminho]);
+  return null;
+}
 
 function Navegacao() {
   const { carregando, recuperandoSenha, concluirRecuperacao } = useAuth();
@@ -55,6 +93,7 @@ export default function RootLayout() {
         <ToastProvider>
           <AuthProvider>
             <Navegacao />
+            <TituloDaPagina />
             <Mascote />
             <ConfirmacaoHost />
           </AuthProvider>
