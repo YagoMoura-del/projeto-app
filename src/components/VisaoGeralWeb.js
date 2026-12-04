@@ -1,14 +1,8 @@
-/**
- * Visão geral — versão web (desktop).
- * Destaque: agenda de 14 dias com as revisões de cada dia (cor da matéria).
- * Abaixo: o que revisar agora (com "Concluir" direto na linha) e, ao lado,
- * o cronômetro de foco e os números da semana.
- */
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { usePomodoro } from '@/contexts/PomodoroContext';
+import { usePomodoro } from '@/lib/PomodoroContext';
 import { diferencaEmDias, formatarCronometro } from '@/lib/datas';
 import { AcaoLinha, BotaoWeb, DISPLAY, Dificuldade, Folha, Pagina, Secao, Segmentos, Topo, dataPorExtenso, web } from './base';
 
@@ -17,8 +11,6 @@ const dataLocal = (iso) => {
   const [a, m, d] = iso.split('-').map(Number);
   return new Date(a, m - 1, d);
 };
-
-/* ----------------------------- Agenda 14 dias ----------------------------- */
 
 function Agenda({ dias }) {
   return (
@@ -78,8 +70,6 @@ function Legenda() {
   );
 }
 
-/* ------------------------------ Fila de agora ----------------------------- */
-
 function Linha({ revisao, hoje, aoConcluir, aoFocar, ultima }) {
   const [ocupado, setOcupado] = useState(false);
   const [saindo, setSaindo] = useState(false);
@@ -118,7 +108,6 @@ function Linha({ revisao, hoje, aoConcluir, aoFocar, ultima }) {
           variante="secundario"
           carregando={ocupado}
           onPress={async () => {
-            // A linha desliza para fora antes de sumir da lista
             setSaindo(true);
             await new Promise((r) => setTimeout(r, 260));
             setOcupado(true);
@@ -150,8 +139,6 @@ function Grupo({ titulo, cor, itens, hoje, aoConcluir, aoFocar }) {
     </View>
   );
 }
-
-/* ----------------------------- Coluna da direita --------------------------- */
 
 function Foco() {
   const p = usePomodoro();
@@ -231,8 +218,6 @@ function Semana({ m }) {
     </Folha>
   );
 }
-
-/* --------------------------------- Página --------------------------------- */
 
 export default function VisaoGeralWeb({ nome, painel, metricas, hoje, aoConcluir, aoFocar, temDados, avisos = true }) {
   const primeiro = (nome || '').split(' ')[0];

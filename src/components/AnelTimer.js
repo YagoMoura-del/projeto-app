@@ -1,4 +1,3 @@
-/** Anel de progresso do Pomodoro (SVG), com gradiente lavanda → índigo. */
 import { View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { cores } from '@/theme';
@@ -6,7 +5,7 @@ import { cores } from '@/theme';
 export default function AnelTimer({ tamanho = 260, traco = 14, progresso = 0, cor = cores.primaria, children }) {
   const r = (tamanho - traco) / 2;
   const c = 2 * Math.PI * r;
-  // Mesmo parado mostramos um arco cheio suave, como no mockup ("Pronto para iniciar")
+
   const visivel = progresso > 0 ? progresso : 0.999;
   return (
     <View style={{ width: tamanho, height: tamanho, alignItems: 'center', justifyContent: 'center' }}>

@@ -1,8 +1,3 @@
-/**
- * Progresso — versão web (desktop): números do período numa faixa só,
- * gráfico de foco por dia na largura toda e, abaixo, revisões no prazo
- * por matéria e o histórico.
- */
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';

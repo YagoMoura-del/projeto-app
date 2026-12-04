@@ -1,7 +1,3 @@
-/**
- * Política de Privacidade (RNF03 — LGPD). Página pública: acessível com
- * ou sem login, inclusive pelo link do formulário de cadastro.
- */
 import { StyleSheet, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { BotaoIcone, Cartao, Tela } from '@/components/ui';

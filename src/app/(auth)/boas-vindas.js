@@ -1,13 +1,8 @@
-/**
- * Primeira tela para quem não está logado.
- * - Desktop: página de apresentação (LandingWeb).
- * - Celular: tela de abertura com a marca, que segue para o login.
- */
 import { useCallback } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
-import LandingWeb from '@/components/web/LandingWeb';
+import LandingWeb from '@/components/LandingWeb';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import Logo from '@/components/Logo';
 import { Brilho, Ondas } from '@/components/Ilustracao';
@@ -29,9 +24,6 @@ function Fundo() {
 }
 
 function Abertura() {
-  // O cronômetro só roda enquanto a abertura está NA FRENTE. Antes ele
-  // continuava valendo com a tela escondida na pilha e jogava o usuário
-  // para o login no meio do cadastro (o campo "sumia" ao digitar).
   useFocusEffect(
     useCallback(() => {
       const t = setTimeout(() => router.replace('/login'), 2200);

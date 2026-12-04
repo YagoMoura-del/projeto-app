@@ -1,7 +1,3 @@
-/**
- * Exibida quando as variáveis EXPO_PUBLIC_SUPABASE_* não foram definidas.
- * Substitui a "tela branca" por um diagnóstico claro (ver checklist do guia).
- */
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { cores, espaco, fonte, raio } from '@/theme';

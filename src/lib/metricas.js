@@ -1,6 +1,3 @@
-/**
- * Cálculo do dashboard e do histórico (RF10) — função pura, sem banco.
- */
 import { paraDataISO, somarDias } from './datas';
 import { statusDaRevisao } from './revisao';
 
@@ -8,7 +5,6 @@ const DIAS_SEMANA = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const diaLocal = (iso) => paraDataISO(new Date(iso));
 const soma = (lista, campo) => lista.reduce((s, x) => s + (x[campo] || 0), 0);
 
-/** Dias seguidos com estudo (revisão concluída ou foco), terminando hoje ou ontem. */
 export function calcularSequencia(datasComAtividade, hoje) {
   const dias = new Set(datasComAtividade);
   let cursor = dias.has(hoje) ? hoje : somarDias(hoje, -1);
@@ -20,14 +16,12 @@ export function calcularSequencia(datasComAtividade, hoje) {
   return total;
 }
 
-/** XP simples: revisões concluídas valem 20 e cada minuto de foco vale 2. */
 export const XP_POR_NIVEL = 250;
 export function calcularNivel(revisoesConcluidas, minutosFoco) {
   const xp = revisoesConcluidas * 20 + minutosFoco * 2;
   return { xp, nivel: Math.floor(xp / XP_POR_NIVEL) + 1, progressoNivel: (xp % XP_POR_NIVEL) / XP_POR_NIVEL };
 }
 
-/** Conquistas desbloqueadas a partir dos números do aluno. */
 export function calcularConquistas({ concluidas, minutosTotal, diasSeguidos, totalConteudos }) {
   return [
     { id: 'primeira', icone: 'trophy', cor: '#F5A623', titulo: 'Primeira revisão', descricao: 'Conclua sua primeira revisão.', ok: concluidas >= 1 },
@@ -39,11 +33,6 @@ export function calcularConquistas({ concluidas, minutosTotal, diasSeguidos, tot
   ];
 }
 
-/**
- * Agenda de revisões dia a dia (usada na Visão geral do desktop).
- * Para cada dia entre `de` e `ate` (inclusive): as revisões previstas,
- * com a cor da matéria e o status (feita, pendente ou atrasada).
- */
 export function calcularAgenda({ revisoes, conteudos, materias, hoje, de = -3, ate = 10 }) {
   const corDaMateria = Object.fromEntries(materias.map((m) => [m.id, m.cor_hex]));
   const corDoConteudo = Object.fromEntries(conteudos.map((c) => [c.id, corDaMateria[c.materia_id]]));
@@ -58,7 +47,7 @@ export function calcularAgenda({ revisoes, conteudos, materias, hoje, de = -3, a
       }));
     return {
       data,
-      relativo: de + i, // 0 = hoje
+      relativo: de + i,
       itens,
       pendentes: itens.filter((x) => x.status !== 'feita').length,
       atrasadas: itens.filter((x) => x.status === 'atrasada').length,
@@ -67,7 +56,6 @@ export function calcularAgenda({ revisoes, conteudos, materias, hoje, de = -3, a
   });
 }
 
-/** Minutos de foco por dia nos últimos `dias` dias (gráfico do Progresso). */
 export function focoPorDia(sessoes, hoje, dias) {
   return Array.from({ length: dias }, (_, i) => {
     const data = somarDias(hoje, i - dias + 1);
@@ -76,16 +64,14 @@ export function focoPorDia(sessoes, hoje, dias) {
 }
 
 export function calcularMetricas({ materias, conteudos, revisoes, sessoes, historicoRevisoes = [], hoje, segundaISO, periodoDias = 7 }) {
-  // ---- Revisões ----
   const status = revisoes.map((r) => ({ ...r, status: statusDaRevisao(r, hoje) }));
   const conta = (s) => status.filter((r) => r.status === s).length;
   const concluidas = conta('concluida');
   const atrasadas = conta('atrasada');
   const doDia = conta('hoje');
-  const vencidas = concluidas + atrasadas + doDia; // revisões que já deveriam ter sido feitas
+  const vencidas = concluidas + atrasadas + doDia;
   const taxaConclusao = vencidas ? Math.round((concluidas / vencidas) * 100) : null;
 
-  // ---- Tempo líquido (RN07: só sessões de foco existem na tabela) ----
   const sessoesSemana = sessoes.filter((s) => diaLocal(s.concluida_em) >= segundaISO);
   const porDia = DIAS_SEMANA.map((rotulo, i) => ({ rotulo, data: somarDias(segundaISO, i), minutos: 0 }));
   for (const s of sessoesSemana) {
@@ -93,11 +79,9 @@ export function calcularMetricas({ materias, conteudos, revisoes, sessoes, histo
     if (alvo) alvo.minutos += s.minutos_focados;
   }
 
-  // ---- Dificuldade (pontos fracos) ----
   const porDificuldade = { facil: 0, medio: 0, dificil: 0 };
   for (const c of conteudos) porDificuldade[c.dificuldade] += 1;
 
-  // ---- Por matéria ----
   const materiaDoConteudo = Object.fromEntries(conteudos.map((c) => [c.id, c.materia_id]));
   const porMateria = materias.map((m) => {
     const cs = conteudos.filter((c) => c.materia_id === m.id);
@@ -116,13 +100,11 @@ export function calcularMetricas({ materias, conteudos, revisoes, sessoes, histo
     };
   });
 
-  // Matérias críticas: mais atrasadas e mais conteúdos difíceis primeiro
   const criticas = porMateria
     .filter((m) => m.atrasadas > 0 || m.dificeis > 0)
     .sort((a, b) => b.atrasadas - a.atrasadas || b.dificeis - a.dificeis)
     .slice(0, 3);
 
-  // ---- Histórico (revisões concluídas + sessões de foco) ----
   const historico = [
     ...historicoRevisoes.map((r) => ({
       id: `r-${r.id}`,
@@ -145,7 +127,6 @@ export function calcularMetricas({ materias, conteudos, revisoes, sessoes, histo
     .sort((a, b) => (a.quando < b.quando ? 1 : -1))
     .slice(0, 20);
 
-  // ---- Retenção: revisões feitas no prazo / revisões que já venceram ----
   const vencidasLista = status.filter((r) => r.data_prevista <= hoje);
   const noPrazo = (r) => r.concluida_em && diaLocal(r.concluida_em) <= r.data_prevista;
   const retencao = vencidasLista.length
@@ -159,7 +140,6 @@ export function calcularMetricas({ materias, conteudos, revisoes, sessoes, histo
     .filter((m) => m.total > 0)
     .sort((a, b) => b.percentual - a.percentual);
 
-  // ---- Períodos (7/30/90 dias), hoje, semana anterior e mês ----
   const inicioPeriodo = somarDias(hoje, -(periodoDias - 1));
   const semanaAnterior = somarDias(segundaISO, -7);
   const inicioMes = `${hoje.slice(0, 7)}-01`;

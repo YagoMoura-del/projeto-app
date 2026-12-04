@@ -1,8 +1,3 @@
-/**
- * Componentes de interface reutilizáveis do RevisãoTech (design v2).
- * Centralizar aqui mantém o visual idêntico em todas as telas,
- * no celular e no desktop.
- */
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -35,23 +30,11 @@ import {
 import { DIFICULDADES, LISTA_DIFICULDADES } from '@/lib/revisao';
 import { imagemDoAvatar } from '@/components/Medalha';
 
-/** true quando a janela é larga o bastante para o layout de desktop. */
 export function useDesktop() {
   const { width } = useWindowDimensions();
   return width >= LARGURA_DESKTOP;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Layout                                                                     */
-/* -------------------------------------------------------------------------- */
-
-/** Container de tela: área segura + largura máxima centralizada (RNF02). */
-/**
- * Empurra o conteúdo para cima quando o teclado abre (celular).
- * Necessário porque no Android "edge-to-edge" (padrão no Expo atual) a
- * janela não encolhe sozinha com o teclado: sem isso, o teclado cobre os
- * campos e a tela "pula" ao tocar para digitar. No navegador não faz nada.
- */
 export function EvitarTeclado({ children, style }) {
   if (Platform.OS === 'web') return <View style={[{ flex: 1 }, style]}>{children}</View>;
   return (
@@ -94,11 +77,6 @@ export function Tela({ children, rolar = false, style, refreshControl, edges = [
   );
 }
 
-/** Círculo com a inicial do nome. */
-/**
- * Foto do aluno: foto enviada, corujinha escolhida ou a inicial do nome.
- * `foto` vem de useAuth().foto ({ url, avatar }).
- */
 export function Avatar({ nome = '', tamanho = 36, onPress, foto, rotulo = 'Abrir perfil', style }) {
   const fonte = foto?.url ? { uri: foto.url } : foto?.avatar ? imagemDoAvatar(foto.avatar) : null;
   const corpo = (
@@ -118,10 +96,6 @@ export function Avatar({ nome = '', tamanho = 36, onPress, foto, rotulo = 'Abrir
   );
 }
 
-/**
- * Cabeçalho das telas: título, subtítulo e ações à direita.
- * `voltar` mostra uma seta à esquerda (telas internas no celular).
- */
 export function Cabecalho({ titulo, subtitulo, direita, voltar, centralizado = false }) {
   return (
     <View style={styles.cabecalho}>
@@ -153,7 +127,6 @@ export function Cartao({ children, style, onPress, acessibilidade }) {
   return <View style={[styles.cartao, style]}>{children}</View>;
 }
 
-/** Título de seção com ação opcional à direita ("Ver todas →"). */
 export function TituloSecao({ titulo, acao, aoTocarAcao, style }) {
   return (
     <View style={[styles.tituloSecao, style]}>
@@ -167,10 +140,6 @@ export function TituloSecao({ titulo, acao, aoTocarAcao, style }) {
     </View>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* Botões e campos                                                            */
-/* -------------------------------------------------------------------------- */
 
 const VARIANTES = {
   primario: { fundo: cores.primaria, texto: cores.branco, borda: cores.primaria },
@@ -285,10 +254,6 @@ export function Campo({ rotulo, erro, senha = false, icone, style, ...props }) {
   );
 }
 
-/**
- * Seletor em lista (substitui o <select>): mostra o valor atual e abre
- * as opções numa janela. opcoes: [{ valor, rotulo, cor? }]
- */
 export function Seletor({ rotulo, valor, opcoes, aoMudar, placeholder = 'Selecione', erro }) {
   const [aberto, setAberto] = useState(false);
   const atual = opcoes.find((o) => o.valor === valor);
@@ -337,7 +302,6 @@ export function Seletor({ rotulo, valor, opcoes, aoMudar, placeholder = 'Selecio
   );
 }
 
-/** Linha com rótulo e interruptor (Switch). */
 export function LinhaInterruptor({ icone, titulo, descricao, valor, aoMudar, desabilitado = false, travado = false, extra }) {
   return (
     <View style={[styles.linhaInterruptor, desabilitado && { opacity: 0.55 }]}>
@@ -360,7 +324,6 @@ export function LinhaInterruptor({ icone, titulo, descricao, valor, aoMudar, des
   );
 }
 
-/** Linha de menu (ícone + texto + seta), como nas telas de perfil. */
 export function LinhaMenu({ icone, corIcone = cores.primaria, titulo, valor, onPress, perigo = false }) {
   return (
     <Pressable
@@ -377,11 +340,6 @@ export function LinhaMenu({ icone, corIcone = cores.primaria, titulo, valor, onP
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Chips, selos e indicadores                                                 */
-/* -------------------------------------------------------------------------- */
-
-/** Chip de filtro (pílula): ativo = preenchido. */
 export function Chip({ rotulo, ativo, onPress, icone }) {
   return (
     <Pressable
@@ -428,7 +386,6 @@ export function BarraProgresso({ valor, cor = cores.primaria, altura = 8, fundo 
   );
 }
 
-/** Cartão de indicador: ícone, rótulo, valor grande e detalhe. */
 export function CartaoIndicador({ icone, corIcone = cores.primaria, fundoIcone = cores.primariaClara, rotulo, valor, unidade, detalhe, style, compacto = false }) {
   return (
     <Cartao style={[styles.indicador, compacto && styles.indicadorCompacto, style]}>
@@ -447,7 +404,6 @@ export function CartaoIndicador({ icone, corIcone = cores.primaria, fundoIcone =
   );
 }
 
-/** Mini gráfico de barras (decorativo + informativo). */
 export function MiniBarras({ valores, cor = cores.primariaMedia, altura = 56, largura = 8 }) {
   const max = Math.max(1, ...valores);
   return (
@@ -468,7 +424,6 @@ export function MiniBarras({ valores, cor = cores.primariaMedia, altura = 56, la
   );
 }
 
-/** Dica com lâmpada (fundo pêssego). */
 export function Dica({ children, style }) {
   return (
     <View style={[styles.dica, style]}>
@@ -478,10 +433,6 @@ export function Dica({ children, style }) {
     </View>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* Estados de interface (RNF07)                                               */
-/* -------------------------------------------------------------------------- */
 
 export function Carregando({ mensagem = 'Carregando...' }) {
   return (
@@ -553,7 +504,6 @@ const ICONE_POR_TIPO = {
   dados: 'document-text-outline',
 };
 
-/** Aviso a partir de um erro já explicado por lib/erros (título, mensagem e código). */
 export function AvisoErro({ erro }) {
   if (!erro) return null;
   return (
@@ -562,10 +512,6 @@ export function AvisoErro({ erro }) {
     </Aviso>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* Específicos do domínio                                                     */
-/* -------------------------------------------------------------------------- */
 
 export function SeletorCor({ valor, aoMudar, cores: lista = CORES_MATERIA }) {
   return (
@@ -614,7 +560,6 @@ export function SeletorDificuldade({ valor, aoMudar }) {
   );
 }
 
-/** Janela modal: "bottom sheet" no celular e caixa central no desktop. */
 export function Folha({ visivel, aoFechar, titulo, children }) {
   const desktop = useDesktop();
   return (
@@ -638,8 +583,6 @@ export function Folha({ visivel, aoFechar, titulo, children }) {
     </Modal>
   );
 }
-
-/* -------------------------------------------------------------------------- */
 
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
@@ -697,15 +640,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: espaco.lg,
     minHeight: 52,
   },
-  // No foco, no celular muda SÓ a cor da borda. Ligar/desligar sombra no foco
-  // fazia o Android (nova arquitetura) reconstruir a caixa e o campo perdia o
-  // foco na hora, que pulava para o campo vizinho sem parar (ninguém conseguia
-  // digitar). Na web a sombra não causa isso e continua.
+
   campoFocado: {
     borderColor: cores.primariaMedia,
     ...(Platform.OS === 'web' ? { boxShadow: '0 0 8px rgba(59, 43, 179, 0.12)' } : null),
   },
-  // outlineStyle só existe no navegador: no Android/iOS o valor 'none' é inválido.
+
   input: { flex: 1, minWidth: 0, fontSize: 16, color: cores.texto, paddingVertical: 13, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : null) },
   erroCampo: { color: cores.perigo, fontSize: 13, marginTop: 4 },
   opcao: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, paddingVertical: 13, paddingHorizontal: espaco.md, borderRadius: raio.sm },

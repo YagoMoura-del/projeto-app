@@ -1,14 +1,13 @@
-/** RF01 — Login com e-mail e senha (layout desktop e celular). */
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
 import { mascote } from '@/lib/mascote';
 import { AvisoErro, Botao, Campo, useDesktop } from '@/components/ui';
 import LayoutEntrada from '@/components/LayoutEntrada';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/lib/AuthContext';
 import { explicarErro } from '@/lib/erros';
 import { cores, espaco } from '@/theme';
-import { DISPLAY } from '@/components/web/base';
+import { DISPLAY } from '@/components/base';
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,7 +31,6 @@ export default function Login() {
     setEnviando(true);
     try {
       await entrar(email, senha);
-      // O redirecionamento é automático (Redirect nos layouts dos grupos).
     } catch (e) {
       const problema = await explicarErro(e);
       setErroGeral(problema);

@@ -1,17 +1,11 @@
-/**
- * Tutorial de boas-vindas apresentado pela Revi.
- * Abre sozinho no primeiro login de cada conta e pode ser revisto em
- * Configurações. Em cada passo o app vai para a tela que está sendo
- * explicada, e a Revi muda de expressão conforme o assunto.
- */
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Coruja from './Coruja';
 import { Botao, useDesktop } from '@/components/ui';
-import { DISPLAY } from '@/components/web/base';
-import { useAuth } from '@/contexts/AuthContext';
+import { DISPLAY } from '@/components/base';
+import { useAuth } from '@/lib/AuthContext';
 import { NOME_MASCOTE, mascote, useMascote } from '@/lib/mascote';
 import { cores } from '@/theme';
 
@@ -91,7 +85,6 @@ export default function Tutorial() {
   const passo = lista[i];
   const ultimo = i === lista.length - 1;
 
-  // Abre sozinho no primeiro login desta conta
   useEffect(() => {
     if (!usuario?.id) return undefined;
     let ativo = true;
@@ -108,12 +101,10 @@ export default function Tutorial() {
     if (tutorial) setI(0);
   }, [tutorial]);
 
-  // Leva o usuário para a tela de cada passo
   useEffect(() => {
     if (tutorial && passo?.rota) router.navigate(passo.rota);
   }, [tutorial, i, passo?.rota]);
 
-  // Computador (web): encontra o bloco explicado, rola até ele e mede a posição
   const holofoteAtivo = desktop && Platform.OS === 'web' && typeof document !== 'undefined';
   const [alvo, setAlvo] = useState(null);
   const [tamanho, setTamanho] = useState(null);
@@ -131,7 +122,7 @@ export default function Tutorial() {
     };
     const procurar = () => {
       if (!ativo) return;
-      // pega o elemento visível (telas anteriores continuam montadas, escondidas)
+
       elemento = [...document.querySelectorAll(`[data-tour="${passo.alvo}"]`)].find((el) => el.getClientRects().length > 0 && el.getBoundingClientRect().width > 0);
       if (!elemento) {
         if (tentativas++ < 20) setTimeout(procurar, 150);
@@ -155,7 +146,6 @@ export default function Tutorial() {
     router.navigate('/');
   }
 
-  // Teclado na web: → próximo, ← voltar, Esc pular
   useEffect(() => {
     if (!tutorial || Platform.OS !== 'web' || typeof document === 'undefined') return undefined;
     const tecla = (e) => {
@@ -197,7 +187,6 @@ export default function Tutorial() {
     </View>
   );
 
-  // Computador: destaca o bloco explicado e põe a mensagem ao lado dele
   if (holofoteAtivo) {
     const pos = posicionar(alvo, tamanho);
     return (
@@ -221,7 +210,6 @@ export default function Tutorial() {
     );
   }
 
-  // Celular: mensagem fixa embaixo, com a coruja em cima
   return (
     <View style={styles.veu} accessibilityViewIsModal>
       <View style={[styles.caixaCelular, { paddingBottom: 16 + insets.bottom }]}>
@@ -234,11 +222,10 @@ export default function Tutorial() {
   );
 }
 
-const FOLGA = 10; // espaço entre o bloco e a borda do destaque
+const FOLGA = 10;
 const LARGURA_UNIDADE = 420;
 const ESPACO = 20;
 
-/** Escolhe onde a mensagem fica: embaixo, em cima, à direita ou à esquerda do bloco. */
 function posicionar(alvo, tamanho) {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
@@ -263,7 +250,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 2,
     borderColor: cores.primaria,
-    // O "furo" no véu: uma sombra gigante em volta do bloco escurece o resto da tela
+
     boxShadow: '0 0 0 9999px var(--rt-c-veu)',
   },
   unidade: { position: 'absolute' },

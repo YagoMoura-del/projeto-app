@@ -1,14 +1,8 @@
-/**
- * Blocos extras da tela inicial no celular (os mesmos dados da versão web):
- * - Agenda: próximos dias com as revisões marcadas na cor de cada matéria.
- * - Foco: cronômetro atual com atalho para o Pomodoro.
- * - Sua semana: minutos de foco nos últimos 7 dias.
- */
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Cartao } from '@/components/ui';
-import { usePomodoro } from '@/contexts/PomodoroContext';
+import { usePomodoro } from '@/lib/PomodoroContext';
 import { deDataISO, formatarCronometro } from '@/lib/datas';
 import { cores, espaco, raio } from '@/theme';
 

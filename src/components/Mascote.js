@@ -1,7 +1,3 @@
-/**
- * A Revi no canto da tela: balão de fala, reações e dicas ao clicar.
- * Fica por cima de todas as telas (menos a abertura e a página inicial).
- */
 import { useEffect, useRef } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { usePathname } from 'expo-router';
@@ -10,8 +6,8 @@ import { Ionicons } from '@expo/vector-icons';
 import Coruja from './Coruja';
 import Medalha from '@/components/Medalha';
 import { useDesktop } from '@/components/ui';
-import { DISPLAY } from '@/components/web/base';
-import { useAuth } from '@/contexts/AuthContext';
+import { DISPLAY } from '@/components/base';
+import { useAuth } from '@/lib/AuthContext';
 import { DICAS, FALAS_DAS_TELAS, NOME_MASCOTE, mascote, useMascote } from '@/lib/mascote';
 import { cores } from '@/theme';
 
@@ -27,7 +23,6 @@ export default function Mascote() {
   const telasVistas = useRef(new Set());
   const proximaDica = useRef(Math.floor(Math.random() * DICAS.length));
 
-  // Primeira visita de cada tela nesta sessão: um comentário da Revi
   useEffect(() => {
     const telaDeEntrada = ['/login', '/cadastro'].includes(caminho);
     if (m.tutorial || (!session && !telaDeEntrada) || (session && telaDeEntrada)) return undefined;
@@ -38,7 +33,6 @@ export default function Mascote() {
     return () => clearTimeout(t);
   }, [caminho, session, m.tutorial]);
 
-  // Muito tempo parado na tela: ela fica com sono e chama o usuário
   useEffect(() => {
     if (Platform.OS !== 'web' || !session || typeof document === 'undefined') return undefined;
     let t;
@@ -150,7 +144,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingTop: 10,
     paddingBottom: 12,
-    marginBottom: -26, // encosta na cabeça da Revi (o quadro tem espaço vazio em cima)
+    marginBottom: -26,
     zIndex: 2,
     shadowColor: '#000',
     shadowOpacity: 0.14,

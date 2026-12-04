@@ -1,10 +1,3 @@
-/**
- * Foto de perfil: uma das corujinhas prontas ou uma foto do próprio aparelho.
- * - Corujinha: só o nome dela fica salvo no perfil (user_metadata.avatar).
- * - Foto própria: é cortada em quadrado, reduzida para 400 px e enviada ao
- *   Supabase Storage (bucket "avatares", pasta do aluno). O endereço público
- *   fica em user_metadata.avatar_url.
- */
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { supabase } from '@/lib/supabase';
@@ -12,7 +5,6 @@ import { supabase } from '@/lib/supabase';
 const BUCKET = 'avatares';
 const LADO = 400;
 
-/** base64 → bytes (para enviar a imagem ao Storage em qualquer plataforma). */
 function paraBytes(base64) {
   const binario = globalThis.atob(base64);
   const bytes = new Uint8Array(binario.length);
@@ -20,7 +12,6 @@ function paraBytes(base64) {
   return bytes;
 }
 
-/** Abre a galeria. Devolve null se o aluno cancelar. */
 export async function escolherFotoDoAparelho() {
   const permissao = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permissao.granted && permissao.accessPrivileges !== 'limited') {
@@ -36,7 +27,7 @@ export async function escolherFotoDoAparelho() {
   });
   if (r.canceled || !r.assets?.length) return null;
   const foto = r.assets[0];
-  // Corta no centro (se ainda não estiver quadrada) e reduz para 400 x 400
+
   const lado = Math.min(foto.width || LADO, foto.height || LADO);
   const acoes = [];
   if (foto.width && foto.height && foto.width !== foto.height) {
@@ -57,7 +48,6 @@ async function apagarFotosAntigas(idUsuario, manter) {
   if (antigas.length) await supabase.storage.from(BUCKET).remove(antigas);
 }
 
-/** Envia a foto e grava o endereço no perfil. Devolve o usuário atualizado. */
 export async function enviarFotoDePerfil(idUsuario, foto) {
   const caminho = `${idUsuario}/foto-${Date.now()}.jpg`;
   const { error } = await supabase.storage
@@ -71,7 +61,6 @@ export async function enviarFotoDePerfil(idUsuario, foto) {
   return data.user;
 }
 
-/** Usa uma das corujinhas prontas (ou nenhuma, com id = null). */
 export async function usarAvatarPronto(idUsuario, id) {
   const { data, error } = await supabase.auth.updateUser({ data: { avatar: id, avatar_url: null } });
   if (error) throw error;
@@ -79,7 +68,6 @@ export async function usarAvatarPronto(idUsuario, id) {
   return data.user;
 }
 
-/** Apaga as fotos enviadas (usado também ao excluir a conta). */
 export async function apagarFotosDoUsuario(idUsuario) {
   await apagarFotosAntigas(idUsuario, null);
 }

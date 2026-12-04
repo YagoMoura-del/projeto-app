@@ -1,13 +1,9 @@
-/**
- * Pomodoro configurável (RF08) vinculado a um tópico (RF09).
- * A lógica do tempo fica em contexts/PomodoroContext.js.
- */
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AnelTimer from '@/components/AnelTimer';
-import PomodoroWeb from '@/components/web/PomodoroWeb';
+import PomodoroWeb from '@/components/PomodoroWeb';
 import {
   Botao,
   BotaoIcone,
@@ -24,7 +20,7 @@ import {
   useDesktop,
 } from '@/components/ui';
 import { Contador } from '@/components/campos';
-import { FOCOS_ATE_PAUSA_LONGA, LIMITES, MODOS, usePomodoro } from '@/contexts/PomodoroContext';
+import { FOCOS_ATE_PAUSA_LONGA, LIMITES, MODOS, usePomodoro } from '@/lib/PomodoroContext';
 import { formatarCronometro, hojeISO, paraDataISO } from '@/lib/datas';
 import { listarSessoes } from '@/services/sessoes';
 import { mensagemDeErro } from '@/lib/erros';
@@ -148,7 +144,6 @@ function Configuracao({ visivel, aoFechar }) {
   );
 }
 
-/** Focos registrados hoje (o mesmo bloco "Hoje" da versão web). */
 function FocoDeHoje({ atualizarEm }) {
   const [sessoes, setSessoes] = useState([]);
   useFocusEffect(
@@ -183,7 +178,7 @@ export default function Pomodoro() {
   const [escolhendo, setEscolhendo] = useState(false);
   const [configurando, setConfigurando] = useState(false);
   const { width } = useWindowDimensions();
-  const estreito = width < 380; // celulares pequenos: os 3 modos cabem sem os ícones
+  const estreito = width < 380;
   const rodando = p.status === 'rodando';
   const emFoco = p.modo === 'foco';
 

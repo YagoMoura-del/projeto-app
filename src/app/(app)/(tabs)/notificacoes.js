@@ -1,15 +1,11 @@
-/**
- * Avisos (sino da tela inicial): revisões atrasadas, de hoje e dos próximos
- * 7 dias, agrupadas por matéria. Dá para concluir direto daqui ou abrir a matéria.
- */
 import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Botao, Cabecalho, Carregando, Cartao, EstadoErro, EstadoVazio, Tela, useDesktop } from '@/components/ui';
-import { Folha, Pagina, Topo } from '@/components/web/base';
-import { useToast } from '@/contexts/ToastContext';
-import { useDados } from '@/hooks/useDados';
+import { Folha, Pagina, Topo } from '@/components/base';
+import { useToast } from '@/lib/ToastContext';
+import { useDados } from '@/lib/useDados';
 import { descreverRevisao, hojeISO } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
 import { separarPainel } from '@/lib/revisao';
@@ -21,7 +17,6 @@ function voltar() {
   else router.navigate('/');
 }
 
-/** Agrupa as revisões por matéria, mantendo a ordem de data. */
 function porMateria(lista) {
   const grupos = new Map();
   for (const r of lista) {

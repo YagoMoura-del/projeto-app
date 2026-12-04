@@ -1,14 +1,9 @@
-/**
- * Visão geral (tela inicial): indicadores, fila de revisão com filtros
- * (RF06), conclusão de revisão (RF07) e — no desktop — cartões de
- * Pomodoro e de progresso.
- */
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import AnelTimer from '@/components/AnelTimer';
-import VisaoGeralWeb from '@/components/web/VisaoGeralWeb';
+import VisaoGeralWeb from '@/components/VisaoGeralWeb';
 import {
   Avatar,
   BarraProgresso,
@@ -28,11 +23,11 @@ import {
   TituloSecao,
   useDesktop,
 } from '@/components/ui';
-import { useAuth } from '@/contexts/AuthContext';
-import { usePomodoro } from '@/contexts/PomodoroContext';
-import { usePreferencias } from '@/contexts/PreferenciasContext';
-import { useToast } from '@/contexts/ToastContext';
-import { useDados } from '@/hooks/useDados';
+import { useAuth } from '@/lib/AuthContext';
+import { usePomodoro } from '@/lib/PomodoroContext';
+import { usePreferencias } from '@/lib/PreferenciasContext';
+import { useToast } from '@/lib/ToastContext';
+import { useDados } from '@/lib/useDados';
 import { diferencaEmDias, formatarCronometro, formatarDataCurta, hojeISO } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
 import { mascote } from '@/lib/mascote';
@@ -46,7 +41,6 @@ function textoIntervalo(r) {
   return `Revisão de ${r.intervalo_dias} dia${r.intervalo_dias > 1 ? 's' : ''}`;
 }
 
-/** Um item da fila: barra com a cor da matéria, título, subtítulo e selos. */
 function ItemFila({ revisao, hoje, onPress }) {
   const materia = revisao.conteudo?.materia;
   const atraso = diferencaEmDias(revisao.data_prevista, hoje);
@@ -139,18 +133,14 @@ export default function VisaoGeral() {
   const lista = listas[filtro];
   const m = dados?.metricas;
 
-  // Ao abrir: a Revi comenta o dia (atrasadas, revisões de hoje ou tudo em dia)
   const carregou = !!dados;
   useEffect(() => {
     if (carregou) mascote.comentarPainel({ atrasadas: painel.atrasadas.length, hoje: painel.hoje.length, nome });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [carregou]);
 
-  // Conquista nova desde a última visita? A Revi mostra a medalha
   const conquistasOk = (dados?.metricas?.conquistas || []).filter((c) => c.ok).length;
   useEffect(() => {
     if (carregou) mascote.verificarConquistas(usuario?.id, dados?.metricas?.conquistas);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [carregou, conquistasOk, usuario?.id]);
 
   const setPendentes = (fn) => setDados((d) => ({ ...d, pendentes: fn(d.pendentes) }));
@@ -159,7 +149,7 @@ export default function VisaoGeral() {
     setConcluindo(true);
     try {
       await concluirRevisao(revisao.id);
-      setPendentes((l) => l.filter((r) => r.id !== revisao.id)); // RN06: sai da fila
+      setPendentes((l) => l.filter((r) => r.id !== revisao.id));
       setSelecionada(null);
       toast.sucesso(`${revisao.numero}ª revisão de "${revisao.conteudo.titulo}" concluída!`, {
         acao: {
@@ -168,7 +158,7 @@ export default function VisaoGeral() {
             try {
               await desfazerConclusao(revisao.id);
               setPendentes((l) => (l.some((r) => r.id === revisao.id) ? l : [...l, revisao]));
-              recarregar({ silencioso: true }); // atualiza também os números (revisões concluídas, progresso)
+              recarregar({ silencioso: true });
             } catch (e) {
               toast.erro(mensagemDeErro(e, 'Não foi possível desfazer.'));
             }
@@ -176,7 +166,7 @@ export default function VisaoGeral() {
         },
       });
       recarregar({ silencioso: true });
-      // Era a última revisão de hoje? A Revi comemora
+
       if (agora.filter((r) => r.id !== revisao.id).length === 0) {
         mascote.reagir('animada', 'Zerou as revisões de hoje! Que orgulho! Amanhã tem mais.');
       }

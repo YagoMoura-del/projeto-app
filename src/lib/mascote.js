@@ -1,13 +1,3 @@
-/**
- * Revi, a corujinha do RevisãoTech: estado global e "diretor" de reações.
- *
- * Qualquer parte do app pode chamar `mascote.reagir('feliz', 'Mandou bem!')`.
- * Os avisos (toasts) também passam por aqui: cada tipo de aviso vira uma
- * emoção e uma fala curta da Revi (`reagirAoAviso`).
- *
- * Emoções disponíveis: falando, rindo, feliz, piscando, seria, pensativa,
- * animada, brava, triste, entediada.
- */
 import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -16,15 +6,15 @@ const CHAVE_OCULTA = 'rt-mascote-oculta';
 const CHAVE_TUTORIAL = 'rt-tutorial-visto';
 
 let estado = {
-  emocao: 'falando', // emoção do momento
-  base: 'falando', // emoção de repouso (muda com o Pomodoro, por exemplo)
-  fala: null, // texto do balão
-  medalha: null, // conquista mostrada no balão (id)
+  emocao: 'falando',
+  base: 'falando',
+  fala: null,
+  medalha: null,
   falaId: 0,
   minimizada: false,
   oculta: false,
   tutorial: false,
-  quieta: false, // durante o foco do Pomodoro ela só fala o essencial
+  quieta: false,
 };
 const ouvintes = new Set();
 let timerFala = null;
@@ -38,7 +28,6 @@ AsyncStorage.getItem(CHAVE_OCULTA)
   .then((v) => v === '1' && mudar({ oculta: true }))
   .catch(() => {});
 
-/** Tempo de leitura: 2,8 s + ~45 ms por letra (entre 3,5 e 9 s). */
 function tempoDeLeitura(texto) {
   return Math.min(9000, Math.max(3500, 2800 + (texto?.length || 0) * 45));
 }
@@ -46,10 +35,6 @@ function tempoDeLeitura(texto) {
 const sorteio = (lista) => lista[Math.floor(Math.random() * lista.length)];
 
 export const mascote = {
-  /**
-   * Muda a expressão da Revi e, se houver texto, mostra o balão.
-   * opcoes.importante: fala mesmo durante o foco do Pomodoro.
-   */
   reagir(emocao, fala = null, opcoes = {}) {
     if (estado.tutorial) return;
     if (estado.quieta && !opcoes.importante) fala = null;
@@ -59,7 +44,6 @@ export const mascote = {
     timerFala = setTimeout(() => mudar({ emocao: estado.base, fala: null, medalha: null }), duracao);
   },
 
-  /** Emoção de repouso (ex.: séria durante o foco, sonolenta na pausa). */
   definirBase(base, { quieta = false } = {}) {
     mudar({ base, quieta, ...(estado.fala ? null : { emocao: base }) });
   },
@@ -73,7 +57,6 @@ export const mascote = {
     mudar({ minimizada: v, fala: v ? null : estado.fala });
   },
 
-  /** Esconde/mostra a Revi de vez (preferência salva no aparelho). */
   definirOculta(v) {
     mudar({ oculta: v });
     AsyncStorage.setItem(CHAVE_OCULTA, v ? '1' : '0').catch(() => {});
@@ -92,14 +75,9 @@ export const mascote = {
       if (!lista.includes(idUsuario)) lista.push(idUsuario);
       await AsyncStorage.setItem(CHAVE_TUTORIAL, JSON.stringify(lista));
     } catch {
-      // sem armazenamento: o tutorial pode aparecer de novo, sem problema
     }
   },
 
-  /**
-   * Compara as conquistas com as já vistas neste aparelho e comemora as novas.
-   * Na primeira vez só guarda (para não comemorar conquistas antigas de uma vez).
-   */
   async verificarConquistas(idUsuario, conquistas = []) {
     if (!idUsuario || !conquistas.length) return;
     const chave = `rt-conquistas:${idUsuario}`;
@@ -117,7 +95,6 @@ export const mascote = {
         );
       }
     } catch {
-      // sem armazenamento: só não comemora
     }
   },
 
@@ -130,7 +107,6 @@ export const mascote = {
     }
   },
 
-  /** Avisos (toasts) viram reações. Fica tudo num lugar só. */
   reagirAoAviso(tipo, mensagem = '') {
     const m = mensagem.toLowerCase();
     if (tipo === 'erro') {
@@ -158,7 +134,6 @@ export const mascote = {
     return mascote.reagir('falando');
   },
 
-  /** Comentário ao abrir a Visão geral (uma vez por dia em cada visita). */
   comentarPainel({ atrasadas = 0, hoje = 0, nome = '' }) {
     const chave = new Date().toDateString();
     if (comentouPainel === chave || estado.tutorial) return;
@@ -175,7 +150,6 @@ export const mascote = {
 
 let comentouPainel = null;
 
-/** Dicas que a Revi conta quando alguém clica nela. */
 export const DICAS = [
   ['falando', 'Revisar logo no dia seguinte é o que mais segura a matéria na memória.'],
   ['pensativa', 'Sabia? Sem revisão, a gente esquece boa parte do conteúdo em poucos dias.'],
@@ -189,7 +163,6 @@ export const DICAS = [
   ['piscando', 'Tem modo escuro em Configurações. Corujas aprovam.'],
 ];
 
-/** Falas na primeira visita de cada tela (uma vez por sessão). */
 export const FALAS_DAS_TELAS = {
   '/notificacoes': ['pensativa', 'Aqui ficam os avisos das suas revisões, separados por matéria. Dá para concluir direto daqui!'],
   '/login': ['falando', 'Oi! Eu sou a Revi. Entre na sua conta e vamos estudar.'],
@@ -207,7 +180,6 @@ function assinar(f) {
   return () => ouvintes.delete(f);
 }
 
-/** Hook com o estado atual da Revi. */
 export function useMascote() {
   return useSyncExternalStore(assinar, instantaneo, instantaneo);
 }

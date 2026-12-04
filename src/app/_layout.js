@@ -1,26 +1,19 @@
-/**
- * Layout raiz: provedores globais.
- * A proteção de rotas fica nos layouts dos grupos:
- * - (app)/_layout  → sem sessão, redireciona para /login
- * - (auth)/_layout → com sessão, redireciona para / (Hoje)
- */
 import { useEffect } from 'react';
 import { router, Stack, usePathname } from 'expo-router';
 import { Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider, useAuth } from '@/contexts/AuthContext';
-import { ToastProvider } from '@/contexts/ToastContext';
+import { AuthProvider, useAuth } from '@/lib/AuthContext';
+import { ToastProvider } from '@/lib/ToastContext';
 import { supabaseConfigurado } from '@/lib/supabase';
 import { Carregando } from '@/components/ui';
 import ConfiguracaoAusente from '@/components/ConfiguracaoAusente';
 import ConfirmacaoHost from '@/components/Confirmacao';
-import Mascote from '@/components/mascote/Mascote';
-import { carregarFontesWeb } from '@/components/web/base';
+import Mascote from '@/components/Mascote';
+import { carregarFontesWeb } from '@/components/base';
 import { iniciarTema, useTema } from '@/lib/tema';
 import { cores } from '@/theme';
 
-// Fonte dos títulos na versão web (Bricolage Grotesque) e tema claro/escuro
 carregarFontesWeb();
 iniciarTema();
 
@@ -40,7 +33,6 @@ const TITULOS = [
   [/^\/privacidade/, 'Política de privacidade'],
 ];
 
-/** Título da aba do navegador de acordo com a tela (ex.: "Matérias · RevisãoTech"). */
 let tituloDesejado = null;
 let observando = false;
 function TituloDaPagina() {
@@ -50,7 +42,7 @@ function TituloDaPagina() {
     const achado = TITULOS.find(([re]) => re.test(caminho));
     tituloDesejado = achado ? `${achado[1]} | RevisãoTech` : 'RevisãoTech, revisão espaçada para estudar melhor';
     document.title = tituloDesejado;
-    // A navegação das abas reescreve o título logo depois: este observador devolve o nosso
+
     if (!observando) {
       observando = true;
       new MutationObserver(() => {
@@ -64,7 +56,6 @@ function TituloDaPagina() {
 function Navegacao() {
   const { carregando, recuperandoSenha, concluirRecuperacao } = useAuth();
 
-  // Veio pelo link "Esqueceu sua senha?": abre direto "Criar nova senha".
   useEffect(() => {
     if (!carregando && recuperandoSenha) {
       concluirRecuperacao();

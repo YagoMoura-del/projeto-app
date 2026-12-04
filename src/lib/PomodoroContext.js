@@ -1,14 +1,3 @@
-/**
- * Cronômetro Pomodoro configurável (RF08) + registro do tempo líquido (RF09).
- *
- * - Fica em um Context para continuar contando quando o aluno troca de aba.
- * - O tempo é calculado a partir de um horário-alvo (`fimEm`), e não somando
- *   "ticks": assim não atrasa se o navegador/celular desacelerar o app.
- * - RN07: só quando um período de FOCO chega a 00:00 a sessão é gravada.
- *   Pausas curtas/longas, resetar ou trocar de modo não gravam nada.
- * - Matriz de riscos: alerta sonoro ao fim de cada ciclo e o próximo ciclo
- *   só começa com ação manual (evita cronômetro "abandonado" contando).
- */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Vibration } from 'react-native';
 import { registrarSessaoFocada } from '@/services/sessoes';
@@ -20,7 +9,7 @@ import { usePreferencias } from './PreferenciasContext';
 export const PRESETS = [
   { id: 'classico', rotulo: 'Clássico', foco: 25, curta: 5, longa: 15 },
   { id: 'intenso', rotulo: 'Intenso', foco: 50, curta: 10, longa: 20 },
-  { id: 'demo', rotulo: 'Demo', foco: 1, curta: 1, longa: 2 }, // para a apresentação ao vivo
+  { id: 'demo', rotulo: 'Demo', foco: 1, curta: 1, longa: 2 },
 ];
 
 export const LIMITES = {
@@ -35,13 +24,11 @@ export const MODOS = {
   longa: { rotulo: 'Pausa longa' },
 };
 
-/** A cada 4 focos concluídos, a pausa sugerida é a longa. */
 export const FOCOS_ATE_PAUSA_LONGA = 4;
 
 const MINUTO = 60 * 1000;
 const PomodoroContext = createContext(null);
 
-/** Alerta sonoro: três bipes na web (Web Audio) e vibração no celular. */
 function tocarAlerta() {
   if (Platform.OS !== 'web') {
     Vibration.vibrate([0, 500, 250, 500, 250, 500]);
@@ -65,7 +52,6 @@ function tocarAlerta() {
     });
     setTimeout(() => ctx.close(), 1500);
   } catch {
-    // Sem áudio disponível: o aviso visual (toast) continua funcionando.
   }
 }
 
@@ -74,13 +60,13 @@ export function PomodoroProvider({ children }) {
 
   const [config, setConfig] = useState({ ...PRESETS[0] });
   const [modo, setModo] = useState('foco');
-  const [status, setStatus] = useState('parado'); // 'parado' | 'rodando' | 'pausado'
+  const [status, setStatus] = useState('parado');
   const [restanteMs, setRestanteMs] = useState(PRESETS[0].foco * MINUTO);
   const [conteudo, setConteudo] = useState(null);
   const [focosConcluidos, setFocosConcluidos] = useState(0);
   const [minutosRegistrados, setMinutosRegistrados] = useState(0);
   const [salvando, setSalvando] = useState(false);
-  // O som fica nas preferências salvas (Perfil › Som de notificações)
+
   const { som: somAtivo, definir } = usePreferencias();
   const setSomAtivo = useCallback((v) => definir('som', v), [definir]);
 
@@ -123,7 +109,7 @@ export function PomodoroProvider({ children }) {
       setRestanteMs(c.foco * MINUTO);
     }
     iniciadoEm.current = null;
-    setStatus('parado'); // próximo ciclo exige ação manual
+    setStatus('parado');
   }, [toast]);
 
   useEffect(() => {
@@ -141,7 +127,6 @@ export function PomodoroProvider({ children }) {
     return () => clearInterval(id);
   }, [status, finalizarPeriodo]);
 
-  // Na web, o tempo aparece no título da aba do navegador
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     document.title =
@@ -180,7 +165,6 @@ export function PomodoroProvider({ children }) {
     [duracaoDe]
   );
 
-  /** Aplica um preset ou uma configuração personalizada (RF08). */
   const configurar = useCallback(
     (novaConfig) => {
       const c = { ...config, ...novaConfig };

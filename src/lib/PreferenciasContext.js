@@ -1,7 +1,3 @@
-/**
- * Preferências do aluno salvas no aparelho (AsyncStorage no celular,
- * localStorage na web): avisos de revisões atrasadas e som do Pomodoro.
- */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 

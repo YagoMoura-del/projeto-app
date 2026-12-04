@@ -1,7 +1,3 @@
-/**
- * Página inicial (desktop). O destaque é a curva do esquecimento com as
- * revisões de 1, 7 e 30 dias: mostra em um desenho o que o app faz.
- */
 import { useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';

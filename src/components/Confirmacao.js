@@ -1,7 +1,3 @@
-/**
- * Janela de confirmação no visual do RevisãoTech (usada na web).
- * Fica montada uma vez no layout raiz e atende a lib/confirmar.js.
- */
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';

@@ -1,7 +1,3 @@
-/**
- * Matérias e tópicos — CRUD de matérias (RF02), alerta de exclusão em
- * cascata (RN08) e, no desktop, registro rápido de conteúdo (RF03/RF04).
- */
 import { useEffect, useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -22,9 +18,9 @@ import {
   useDesktop,
 } from '@/components/ui';
 import { SeletorData } from '@/components/campos';
-import MateriasWeb from '@/components/web/MateriasWeb';
-import { useToast } from '@/contexts/ToastContext';
-import { useDados } from '@/hooks/useDados';
+import MateriasWeb from '@/components/MateriasWeb';
+import { useToast } from '@/lib/ToastContext';
+import { useDados } from '@/lib/useDados';
 import { confirmar } from '@/lib/confirmar';
 import { formatarDataCurta, hojeISO } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
@@ -73,7 +69,6 @@ function ItemMateria({ materia, desktop, aoExcluir }) {
   );
 }
 
-/** Painel "Registrar conteúdo" (desktop). */
 function RegistrarConteudo({ materias, aoSalvar, semMoldura = false }) {
   const toast = useToast();
   const [form, setForm] = useState({ titulo: '', materia_id: null, dificuldade: null, data_estudo: hojeISO() });
@@ -141,7 +136,7 @@ export default function Materias() {
   const toast = useToast();
   const desktop = useDesktop();
   const { dados, setDados, carregando, atualizando, erro, recarregar, atualizar } = useDados(listarMaterias, []);
-  // ?registrar=1 abre direto o formulário "Registrar estudo" (atalho da tela inicial)
+
   const { registrar } = useLocalSearchParams();
   const [registrando, setRegistrando] = useState(false);
   useEffect(() => {

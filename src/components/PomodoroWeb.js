@@ -1,13 +1,8 @@
-/**
- * Pomodoro — versão web (desktop).
- * Esquerda: cronômetro grande, modos e controles.
- * Direita: escolha do tópico direto na tela e o foco de hoje.
- */
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { FOCOS_ATE_PAUSA_LONGA, usePomodoro } from '@/contexts/PomodoroContext';
+import { FOCOS_ATE_PAUSA_LONGA, usePomodoro } from '@/lib/PomodoroContext';
 import { formatarCronometro, hojeISO, paraDataISO } from '@/lib/datas';
 import { listarTodosConteudos } from '@/services/conteudos';
 import { listarSessoes } from '@/services/sessoes';
@@ -16,7 +11,7 @@ import { BotaoWeb, DISPLAY, Folha, Pagina, Secao, Segmentos, Topo, web } from '.
 function EscolhaTopico() {
   const p = usePomodoro();
   const [itens, setItens] = useState(null);
-  // Recarrega sempre que a tela volta a aparecer (um tópico pode ter sido registrado em outra tela)
+
   useFocusEffect(
     useCallback(() => {
       let ativo = true;

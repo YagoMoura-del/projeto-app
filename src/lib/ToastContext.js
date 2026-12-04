@@ -1,8 +1,3 @@
-/**
- * Notificações rápidas ("toasts") para feedback de sucesso/erro (RNF04).
- * Uso: const toast = useToast(); toast.sucesso('Matéria criada!');
- *      toast.sucesso('Revisão concluída', { acao: { rotulo: 'Desfazer', aoTocar: fn } });
- */
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -34,7 +29,7 @@ export function ToastProvider({ children }) {
     (tipo, mensagem, opcoes = {}) => {
       clearTimeout(timer.current);
       setToast({ tipo, mensagem, acao: opcoes.acao, id: Date.now() });
-      mascote.reagirAoAviso(tipo, mensagem); // a Revi reage a cada aviso
+      mascote.reagirAoAviso(tipo, mensagem);
       Animated.timing(opacidade, { toValue: 1, duration: 180, useNativeDriver: true }).start();
       timer.current = setTimeout(esconder, opcoes.acao ? 5000 : tipo === 'erro' ? 4500 : 2800);
     },

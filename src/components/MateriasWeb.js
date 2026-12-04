@@ -1,7 +1,3 @@
-/**
- * Matérias — versão web (desktop): tabela com o andamento de cada matéria
- * e o formulário "Registrar estudo" fixo à direita.
- */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';

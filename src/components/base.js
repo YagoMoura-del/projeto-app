@@ -1,13 +1,3 @@
-/**
- * Base do design web (desktop) do RevisãoTech — "mesa de estudo".
- *
- * Princípios:
- * - Menos caixas: seções separadas por espaço e linhas finas; superfície
- *   branca só para objetos (tabelas, formulário, cronômetro).
- * - Uma fonte de personalidade (Bricolage Grotesque) só em títulos,
- *   números e no cronômetro; o resto usa a fonte do sistema.
- * - Ações direto onde a informação está (ex.: "Concluir" na linha).
- */
 import { Children } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,7 +12,7 @@ export const web = criarCores(
     indigo: '#3B2BB3',
     indigoEscuro: '#2A1E8C',
     indigoNevoa: '#ECEAFB',
-    sobreIndigo: '#FFFFFF', // texto/ícone em cima do índigo
+    sobreIndigo: '#FFFFFF',
     fundo: '#EEEDF5',
     papel: '#FFFFFF',
     linha: '#DCD8EB',
@@ -95,11 +85,10 @@ export const web = criarCores(
   }
 );
 
-/** Fonte de títulos (web). No celular usa a fonte do sistema. */
 export const DISPLAY = Platform.OS === 'web' ? "'Bricolage Grotesque', system-ui, sans-serif" : undefined;
 
 let fontesCarregadas = false;
-/** Carrega a fonte de títulos do Google Fonts (só na web, uma vez). */
+
 export function carregarFontesWeb() {
   if (Platform.OS !== 'web' || fontesCarregadas || typeof document === 'undefined') return;
   fontesCarregadas = true;
@@ -115,18 +104,6 @@ export function carregarFontesWeb() {
   carregarAnimacoesWeb();
 }
 
-/**
- * Animações da versão web, em CSS puro (leve e sem travar a tela).
- * Os componentes marcam os elementos com `dataSet` (vira data-* no HTML):
- *   data-anim="entrada"  -> sobe e aparece (com data-ordem 0..7 escalonando)
- *   data-anim="saida"    -> some deslizando (linha concluída)
- *   data-anim="surge"    -> aparece com leve zoom (janelas)
- *   data-anim="barra"    -> barra de gráfico crescendo de baixo para cima
- *   data-anim="faixa"    -> barra horizontal se preenchendo da esquerda
- *   data-anim="curva"    -> desenha a linha da curva do esquecimento
- *   data-linha           -> linha de tabela com destaque ao passar o mouse
- * Quem pediu "reduzir movimento" no sistema não vê nenhuma delas.
- */
 const CSS_ANIMACOES = `
 @keyframes rt-entrada { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes rt-saida { to { opacity: 0; transform: translateX(24px); } }
@@ -160,7 +137,6 @@ const CSS_ANIMACOES = `
 [role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"] {
   transition: background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease, transform .12s ease, box-shadow .16s ease;
 }
-/* Foco do teclado (Tab): contorno visível só para quem navega pelo teclado */
 [role="button"]:focus-visible, [role="link"]:focus-visible, [role="tab"]:focus-visible, [role="radio"]:focus-visible,
 [role="switch"]:focus-visible, [role="checkbox"]:focus-visible, a:focus-visible, input[type="checkbox"]:focus-visible {
   outline: 2px solid var(--rt-c-primaria); outline-offset: 2px; border-radius: 10px;
@@ -186,17 +162,15 @@ export function carregarAnimacoesWeb() {
   document.head.append(estilo);
 }
 
-/** Atalho para marcar um elemento com animação de entrada escalonada. */
 export function entrada(ordem = 0) {
   return { anim: 'entrada', ordem: String(Math.min(7, ordem)) };
 }
 
-/** Área de conteúdo com rolagem e largura máxima confortável. */
 export function Pagina({ children, larguraMaxima = 1360 }) {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: web.fundo }} contentContainerStyle={s.paginaConteudo}>
       <View style={{ width: '100%', maxWidth: larguraMaxima, alignSelf: 'center' }}>
-        {/* Cada bloco da página entra em sequência, de cima para baixo */}
+
         {Children.toArray(children).map((filho, i) => (
           <View key={filho.key ?? i} dataSet={entrada(i)}>{filho}</View>
         ))}
@@ -212,7 +186,6 @@ export function dataPorExtenso(d = new Date()) {
   return `${dia.charAt(0).toUpperCase()}${dia.slice(1)}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
 }
 
-/** Topo das páginas: linha de contexto, título grande e ações à direita. */
 export function Topo({ contexto, titulo, apoio, acoes, voltar, cor }) {
   return (
     <View style={s.topo}>
@@ -235,7 +208,6 @@ export function Topo({ contexto, titulo, apoio, acoes, voltar, cor }) {
   );
 }
 
-/** Título de seção: texto forte + complemento opcional à direita. */
 export function Secao({ titulo, direita, children, style, tour }) {
   return (
     <View style={style} dataSet={tour ? { tour } : undefined}>
@@ -248,12 +220,10 @@ export function Secao({ titulo, direita, children, style, tour }) {
   );
 }
 
-/** Superfície branca com linha fina (sem sombra). */
 export function Folha({ children, style, tour }) {
   return <View style={[s.folha, style]} dataSet={tour ? { tour } : undefined}>{children}</View>;
 }
 
-/** Botão de texto/ícone discreto (ações de linha). */
 export function AcaoLinha({ icone, rotulo, onPress, perigo, mostrarRotulo = false }) {
   return (
     <Pressable
@@ -268,7 +238,6 @@ export function AcaoLinha({ icone, rotulo, onPress, perigo, mostrarRotulo = fals
   );
 }
 
-/** Botões da versão web: primário (índigo), secundário (contorno) e sutil. */
 export function BotaoWeb({ titulo, icone, onPress, variante = 'primario', carregando, desabilitado, style }) {
   const v = {
     primario: { fundo: web.indigo, fundoHover: web.indigoEscuro, texto: web.sobreIndigo, borda: web.indigo },
@@ -297,7 +266,6 @@ export function BotaoWeb({ titulo, icone, onPress, variante = 'primario', carreg
   );
 }
 
-/** Controle segmentado (ex.: períodos 7/30/90 dias, modos do Pomodoro). */
 export function Segmentos({ opcoes, valor, aoMudar, rotulo }) {
   return (
     <View style={s.segmentos} accessibilityRole="tablist" accessibilityLabel={rotulo}>
@@ -320,7 +288,6 @@ export function Segmentos({ opcoes, valor, aoMudar, rotulo }) {
   );
 }
 
-/** Marcador de dificuldade em texto colorido (sem "pílula"). */
 const DIF = { facil: ['Fácil', web.feito], medio: ['Médio', web.medio], dificil: ['Difícil', web.atraso] };
 export function Dificuldade({ valor }) {
   const [rotulo, cor] = DIF[valor] || DIF.medio;
@@ -333,7 +300,7 @@ export function Dificuldade({ valor }) {
 }
 
 export const s = StyleSheet.create({
-  paginaConteudo: { paddingHorizontal: 48, paddingTop: 36, paddingBottom: 140 }, // espaço para a Revi no canto
+  paginaConteudo: { paddingHorizontal: 48, paddingTop: 36, paddingBottom: 140 },
   topo: { flexDirection: 'row', alignItems: 'flex-end', gap: 24, marginBottom: 32 },
   voltar: { flexDirection: 'row', alignItems: 'center', gap: 2, marginBottom: 10, alignSelf: 'flex-start' },
   voltarTexto: { fontSize: 14, color: web.tintaSuave, fontWeight: '600' },
@@ -343,7 +310,7 @@ export const s = StyleSheet.create({
   acoes: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   secaoTopo: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14, gap: 12 },
   secaoTitulo: { fontFamily: DISPLAY, fontSize: 21, fontWeight: '700', color: web.tinta, letterSpacing: -0.3 },
-  // Moldura dos blocos: borda visível + sombra leve (no escuro a sombra some no fundo)
+
   folha: { backgroundColor: web.papel, borderRadius: 16, borderWidth: 1, borderColor: web.linha, shadowColor: web.sombra, shadowOpacity: 1, shadowRadius: 12, shadowOffset: { width: 0, height: 3 } },
   acaoLinha: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 7, borderRadius: 8 },
   acaoLinhaTexto: { fontSize: 14, fontWeight: '600', color: web.tintaSuave },

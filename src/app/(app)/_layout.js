@@ -1,19 +1,13 @@
-/**
- * Área logada (rota protegida). Sem sessão → redireciona para a tela de boas-vindas.
- * O Pomodoro vive aqui para continuar contando entre as abas.
- * Aqui também ficam o tutorial da Revi e as reações dela ao Pomodoro.
- */
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { Redirect, Stack } from 'expo-router';
-import Tutorial from '@/components/mascote/Tutorial';
-import { useAuth } from '@/contexts/AuthContext';
-import { PomodoroProvider, usePomodoro } from '@/contexts/PomodoroContext';
-import { PreferenciasProvider } from '@/contexts/PreferenciasContext';
+import Tutorial from '@/components/Tutorial';
+import { useAuth } from '@/lib/AuthContext';
+import { PomodoroProvider, usePomodoro } from '@/lib/PomodoroContext';
+import { PreferenciasProvider } from '@/lib/PreferenciasContext';
 import { mascote } from '@/lib/mascote';
 import { cores } from '@/theme';
 
-/** Revi acompanha o cronômetro: séria no foco, sonolenta na pausa. */
 function MascotePomodoro() {
   const { status, modo } = usePomodoro();
   const antes = useRef({ status, modo });

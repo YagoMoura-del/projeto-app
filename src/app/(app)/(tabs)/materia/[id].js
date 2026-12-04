@@ -1,8 +1,3 @@
-/**
- * Conteúdos estudados de uma matéria (RF03, RF04): registrar, editar e
- * excluir. Cada conteúdo mostra suas 3 revisões (+1, +7, +30) e a situação
- * de cada uma (concluída, atrasada, hoje ou futura).
- */
 import { useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -22,11 +17,11 @@ import {
   Tela,
   useDesktop,
 } from '@/components/ui';
-import MateriaWeb from '@/components/web/MateriaWeb';
+import MateriaWeb from '@/components/MateriaWeb';
 import { SeletorData } from '@/components/campos';
-import { usePomodoro } from '@/contexts/PomodoroContext';
-import { useToast } from '@/contexts/ToastContext';
-import { useDados } from '@/hooks/useDados';
+import { usePomodoro } from '@/lib/PomodoroContext';
+import { useToast } from '@/lib/ToastContext';
+import { useDados } from '@/lib/useDados';
 import { confirmar } from '@/lib/confirmar';
 import { formatarDataCurta, hojeISO, paraDataBR } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
@@ -42,7 +37,6 @@ const VISUAL_STATUS = {
   futura: { cor: cores.textoSuave, fundo: cores.futura, icone: null, rotulo: '' },
 };
 
-/** Linha do tempo das 3 revisões do conteúdo. */
 function AgendaRevisoes({ revisoes, hoje }) {
   return (
     <View style={styles.agenda}>
@@ -146,7 +140,6 @@ export default function MateriaDetalhe() {
     }
   }
 
-  // Sem histórico (link direto ou F5 na web), "voltar" leva para Matérias
   const voltar = () => (router.canGoBack() ? router.back() : router.replace('/materias'));
 
   if (carregando) {

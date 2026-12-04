@@ -1,7 +1,3 @@
-/**
- * Dashboard e histórico (RF10). Busca os dados; o cálculo fica em
- * lib/metricas.js (função pura, testada sem banco).
- */
 import { supabase } from '@/lib/supabase';
 import { hojeISO, inicioDaSemana, paraDataISO } from '@/lib/datas';
 import { calcularMetricas } from '@/lib/metricas';

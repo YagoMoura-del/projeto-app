@@ -1,14 +1,10 @@
-/**
- * Escolha da foto de perfil: foto do aparelho ou uma das corujinhas prontas.
- * Fica dentro de uma <Folha> (janela) no celular e na web.
- */
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AVATARES } from '@/components/Medalha';
 import { Avatar, Botao } from '@/components/ui';
-import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/contexts/ToastContext';
+import { useAuth } from '@/lib/AuthContext';
+import { useToast } from '@/lib/ToastContext';
 import { mensagemDeErro } from '@/lib/erros';
 import { mascote } from '@/lib/mascote';
 import { enviarFotoDePerfil, escolherFotoDoAparelho, usarAvatarPronto } from '@/services/fotoPerfil';
@@ -17,7 +13,7 @@ import { cores, espaco, fonte } from '@/theme';
 export default function EscolherFoto({ aoConcluir }) {
   const { usuario, nome, foto, atualizarUsuario } = useAuth();
   const toast = useToast();
-  const [ocupado, setOcupado] = useState(null); // 'aparelho' | id da corujinha | 'inicial'
+  const [ocupado, setOcupado] = useState(null);
 
   async function doAparelho() {
     setOcupado('aparelho');

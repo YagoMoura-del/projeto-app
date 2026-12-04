@@ -1,8 +1,3 @@
-/**
- * Configurações (perfil) — versão web (desktop).
- * Conta com edição do nome na própria página, nível e conquistas com
- * descrição visível, preferências e dados (LGPD).
- */
 import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
@@ -12,7 +7,7 @@ import { BotaoWeb, DISPLAY, Folha, Pagina, Secao, Segmentos, Topo, web } from '.
 import Medalha from '@/components/Medalha';
 import EscolherFoto from '@/components/EscolherFoto';
 import { Avatar, Folha as Janela } from '@/components/ui';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/lib/AuthContext';
 import { useTema } from '@/lib/tema';
 import { mascote, useMascote } from '@/lib/mascote';
 

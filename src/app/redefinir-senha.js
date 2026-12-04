@@ -1,17 +1,12 @@
-/**
- * Página aberta pelo link "redefinir senha" do e-mail.
- * O Supabase cria uma sessão de recuperação ao abrir o link; aqui o
- * aluno define a nova senha e segue para o app.
- */
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Aviso, AvisoErro, Botao, Campo } from '@/components/ui';
 import LayoutEntrada from '@/components/LayoutEntrada';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/lib/AuthContext';
 import { explicarErro } from '@/lib/erros';
 import { cores, espaco } from '@/theme';
-import { DISPLAY } from '@/components/web/base';
+import { DISPLAY } from '@/components/base';
 
 export default function RedefinirSenha() {
   const { session, redefinirSenha } = useAuth();

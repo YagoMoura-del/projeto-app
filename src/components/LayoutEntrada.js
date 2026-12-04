@@ -1,16 +1,11 @@
-/**
- * Moldura das telas de login, cadastro e recuperação de senha.
- * - Desktop: painel da marca à esquerda (lavanda) + formulário à direita.
- * - Celular: logo grande no topo, formulário abaixo e ondas no rodapé.
- */
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import Logo from '@/components/Logo';
 import { Ondas } from '@/components/Ilustracao';
 import { EvitarTeclado, useDesktop } from '@/components/ui';
-import CurvaMemoria from '@/components/web/CurvaMemoria';
-import { DISPLAY, entrada, web } from '@/components/web/base';
+import CurvaMemoria from '@/components/CurvaMemoria';
+import { DISPLAY, entrada, web } from '@/components/base';
 import { cores, espaco } from '@/theme';
 
 function FundoLavanda() {

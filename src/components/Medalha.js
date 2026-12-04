@@ -1,7 +1,3 @@
-/**
- * Medalhas das conquistas (ilustrações da Revi) e avatares prontos.
- * Bloqueada: a medalha aparece apagada, em tons de cinza (na web) e com cadeado.
- */
 import { Image, Platform, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { cores } from '@/theme';
@@ -15,7 +11,6 @@ export const MEDALHAS = {
   coroa: require('../../assets/medalhas/lenda-da-revisao.png'),
 };
 
-/** Fotos de perfil prontas (corujinhas). A chave é salva no perfil do aluno. */
 export const AVATARES = [
   { id: 'coroa', rotulo: 'Coruja com coroa', imagem: require('../../assets/avatares/coroa.png') },
   { id: 'leitora', rotulo: 'Coruja leitora', imagem: require('../../assets/avatares/leitora.png') },

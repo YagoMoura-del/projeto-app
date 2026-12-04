@@ -1,8 +1,3 @@
-/**
- * Curva do esquecimento com as revisões de 1, 7 e 30 dias.
- * Sem revisão a lembrança cai rápido; a cada revisão ela volta ao topo e
- * passa a cair mais devagar. É a ideia do RevisãoTech em um desenho.
- */
 import { View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 import { web } from './base';
@@ -10,7 +5,7 @@ import { web } from './base';
 const DIAS = 36;
 const REVISOES = [0, 1, 7, 30];
 
-const ESTABILIDADE = [1.6, 6, 22, 80]; // a lembrança cai mais devagar a cada revisão
+const ESTABILIDADE = [1.6, 6, 22, 80];
 const semRevisao = (t) => Math.exp(-t / 2.2) * 0.85 + 0.15;
 const aposRevisao = (t, k) => Math.exp(-(t - REVISOES[k]) / ESTABILIDADE[k]) * 0.62 + 0.38;
 
@@ -26,7 +21,7 @@ export default function CurvaMemoria({ largura = 560, altura = 280, claro = fals
   const margem = { esq: 8, dir: 8, topo: 16, base: 40 };
   const w = largura - margem.esq - margem.dir;
   const h = altura - margem.topo - margem.base;
-  // escala de tempo comprimida (raiz) para caber 1 e 30 dias no mesmo desenho
+
   const x = (t) => margem.esq + (Math.sqrt(t) / Math.sqrt(DIAS)) * w;
   const y = (v) => margem.topo + (1 - v) * h;
 
@@ -36,7 +31,7 @@ export default function CurvaMemoria({ largura = 560, altura = 280, claro = fals
     const t = (i / 240) * DIAS;
     semCaminho += `${i ? 'L' : 'M'}${ponto(t, semRevisao(t))} `;
   }
-  // com revisões: cada trecho começa no topo (logo após a revisão) e cai até a próxima
+
   let comCaminho = '';
   REVISOES.forEach((inicio, k) => {
     const fim = REVISOES[k + 1] ?? DIAS;

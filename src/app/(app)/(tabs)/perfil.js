@@ -1,12 +1,8 @@
-/**
- * Perfil / Configurações: dados do aluno, nível e conquistas, preferências,
- * direitos LGPD (RNF03 — exportar e excluir) e logout (RF01).
- */
 import { useState } from 'react';
 import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import PerfilWeb from '@/components/web/PerfilWeb';
+import PerfilWeb from '@/components/PerfilWeb';
 import Logo from '@/components/Logo';
 import {
   Avatar,
@@ -23,11 +19,11 @@ import {
   Tela,
   useDesktop,
 } from '@/components/ui';
-import { useAuth } from '@/contexts/AuthContext';
-import { usePomodoro } from '@/contexts/PomodoroContext';
-import { usePreferencias } from '@/contexts/PreferenciasContext';
-import { useToast } from '@/contexts/ToastContext';
-import { useDados } from '@/hooks/useDados';
+import { useAuth } from '@/lib/AuthContext';
+import { usePomodoro } from '@/lib/PomodoroContext';
+import { usePreferencias } from '@/lib/PreferenciasContext';
+import { useToast } from '@/lib/ToastContext';
+import { useDados } from '@/lib/useDados';
 import { confirmar } from '@/lib/confirmar';
 import { hojeISO } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
@@ -40,7 +36,6 @@ import { excluirMinhaConta, exportarMeusDados } from '@/services/conta';
 import { carregarDashboard } from '@/services/dashboard';
 import { cores, espaco, fonte, raio } from '@/theme';
 
-/** Na web baixa um arquivo .json; no celular abre o menu de compartilhar. */
 async function entregarArquivo(nome, conteudo) {
   if (Platform.OS === 'web') {
     const url = URL.createObjectURL(new Blob([conteudo], { type: 'application/json' }));
@@ -70,7 +65,7 @@ export default function Perfil() {
   const desktop = useDesktop();
   const { dados: m } = useDados(() => carregarDashboard(), []);
 
-  const [folha, setFolha] = useState(null); // 'conquistas' | 'config' | 'tema' | 'sobre' | 'editar'
+  const [folha, setFolha] = useState(null);
   const [novoNome, setNovoNome] = useState(nome);
   const [ocupado, setOcupado] = useState(null);
 

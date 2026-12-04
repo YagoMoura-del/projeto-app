@@ -1,7 +1,3 @@
-/**
- * Sessões de estudo focado (RF09). RN07: só é chamada quando um período de
- * FOCO chega ao fim — pausas nunca são gravadas.
- */
 import { supabase } from '@/lib/supabase';
 
 export async function registrarSessaoFocada({ conteudo_id, minutos_focados, iniciada_em }) {
@@ -19,7 +15,6 @@ export async function registrarSessaoFocada({ conteudo_id, minutos_focados, inic
   return data;
 }
 
-/** Todas as sessões (para o total geral e o histórico). */
 export async function listarSessoes() {
   const { data, error } = await supabase
     .from('sessoes_estudo')

@@ -1,12 +1,8 @@
-/**
- * Progresso e histórico (RF10): revisões feitas, foco acumulado,
- * retenção por matéria e histórico recente de revisões e focos.
- */
 import { useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import ProgressoWeb from '@/components/web/ProgressoWeb';
+import ProgressoWeb from '@/components/ProgressoWeb';
 import {
   BarraProgresso,
   Botao,
@@ -19,7 +15,7 @@ import {
   Tela,
   useDesktop,
 } from '@/components/ui';
-import { useDados } from '@/hooks/useDados';
+import { useDados } from '@/lib/useDados';
 import { formatarDataCurta, tempoRelativo } from '@/lib/datas';
 import { carregarDashboard } from '@/services/dashboard';
 import { cores, espaco, fonte } from '@/theme';
@@ -31,7 +27,6 @@ function horasOuMin(min) {
 }
 
 function Subida({ texto, valor }) {
-  // Sem mudança (0): texto neutro, sem a seta verde de "subiu".
   if (!valor) return <Text style={[styles.subida, { color: cores.textoSuave }]}>{texto.replace(/^\+/, '')}</Text>;
   return (
     <Text style={styles.subida}>
@@ -40,7 +35,6 @@ function Subida({ texto, valor }) {
   );
 }
 
-/** Minutos de foco por dia no período (o mesmo gráfico da versão web). */
 function GraficoFoco({ dias }) {
   const [escolhido, setEscolhido] = useState(null);
   if (!dias.length) return null;

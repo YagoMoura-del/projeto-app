@@ -1,23 +1,16 @@
-/**
- * Design tokens do RevisãoTech (identidade visual v2 — lavanda + índigo).
- * Cores, espaçamentos, raios, tipografia e sombras usados em todas as telas.
- */
 import { criarCores } from '@/lib/tema';
 
-/** Cores do tema claro (também são as do app no celular). */
 const CLARO = {
-  // Marca
   primaria: '#3B2BB3',
   primariaEscura: '#281C86',
   primariaMedia: '#5B4BD6',
   primariaClara: '#EEEBFE',
   lavanda: '#E4DFFC',
   lavandaForte: '#C9C0F7',
-  menu: '#33248F', // fundo da barra lateral (desktop)
+  menu: '#33248F',
   menuEscuro: '#261A72',
   menuAtivo: 'rgba(255,255,255,0.16)',
 
-  // Estados
   foco: '#4A3AD1',
   focoClaro: '#ECE9FD',
   pausa: '#0F9F8A',
@@ -34,7 +27,6 @@ const CLARO = {
   perigoFundo: '#FFF5F6',
   perigoBorda: '#F6B9C3',
 
-  // Neutros
   fundo: '#F4F2FE',
   superficie: '#FFFFFF',
   borda: '#DCD7F2',
@@ -49,12 +41,11 @@ const CLARO = {
   texto: '#1C1650',
   textoSecundario: '#4A4775',
   textoSuave: '#6B6790',
-  // Texto/ícone sobre fundos coloridos da marca (botão primário, chip ativo, aviso)
+
   branco: '#FFFFFF',
   veu: 'rgba(28,22,80,0.45)',
 };
 
-/** Cores do tema escuro (só na web). */
 const ESCURO = {
   primaria: '#A497FF',
   primariaEscura: '#BEB5FF',
@@ -102,7 +93,6 @@ const ESCURO = {
 
 export const cores = criarCores('c', CLARO, ESCURO);
 
-/** Paleta oferecida ao cadastrar uma matéria (cor_hex). */
 export const CORES_MATERIA = [
   '#3B2BB3', '#5B4BD6', '#2F80ED', '#14A38B', '#F5A623', '#EF5B5B',
   '#A3366B', '#22A05B', '#E0811A', '#7C3AED', '#0EA5E9', '#475569',
@@ -127,11 +117,8 @@ export const sombra = {
   elevation: 3,
 };
 
-/** Largura a partir da qual o app usa o layout de desktop (menu lateral). */
 export const LARGURA_DESKTOP = 900;
 
-/** Largura máxima do conteúdo em telas de celular/tablet (RNF02). */
 export const LARGURA_MAXIMA = 760;
 
-/** Largura máxima da área de conteúdo no desktop. */
 export const LARGURA_MAXIMA_DESKTOP = 1240;

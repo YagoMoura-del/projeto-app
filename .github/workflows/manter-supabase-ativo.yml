@@ -1,38 +1,26 @@
 name: Manter Supabase ativo
 
-# O plano grátis do Supabase PAUSA o projeto depois de 7 dias sem uso
-# (aí o app mostra "Servidor do RevisãoTech indisponível — código NET-02").
-# Esta tarefa faz uma consulta leve ao banco a cada 3 dias para evitar isso.
-# Obs.: o GitHub desliga tarefas agendadas depois de 60 dias sem commits no
-# repositório; se isso acontecer, reative em Actions > este workflow.
-
 on:
   schedule:
-    - cron: '17 11 */3 * *' # a cada 3 dias, 08:17 (horário de Brasília)
-  workflow_dispatch: # permite rodar na mão em Actions > "Run workflow"
+    - cron: '17 11 */3 * *'
+  workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     env:
-      # Valores PÚBLICOS (os mesmos que já vão no app). Nunca coloque aqui a
-      # chave secreta/service_role.
       SUPABASE_URL: https://rmgayvqrckweomfnucjx.supabase.co
       SUPABASE_CHAVE: sb_publishable_nmZPxKyTnfyDJ6RDSxq88Q_2ocT9AyO
     steps:
       - name: Consulta leve ao banco
-        # A chave pública (sem login) NÃO pode ler as tabelas — a RLS/permissões
-        # bloqueiam, como deve ser. Mas quem recusa é o próprio Postgres
-        # (código 42501), então o banco precisou estar ativo para responder:
-        # isso conta como uso e evita a pausa. Projeto pausado responde outra coisa.
         run: |
           status=$(curl -s -o resposta.txt -w '%{http_code}' \
             "$SUPABASE_URL/rest/v1/materias?select=id&limit=1" \
             -H "apikey: $SUPABASE_CHAVE")
           echo "HTTP $status"; cat resposta.txt; echo
           if [ "$status" = "200" ] || grep -q '"42501"' resposta.txt; then
-            echo "Banco ativo e respondendo ✅ (segurança RLS funcionando)"
+            echo "Banco ativo"
           else
-            echo "::error::Supabase respondeu $status. Se o projeto estiver pausado, reative em supabase.com/dashboard (Resume project)."
+            echo "::error::Supabase respondeu $status"
             exit 1
           fi

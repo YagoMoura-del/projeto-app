@@ -1,15 +1,11 @@
-/**
- * Nova matéria / Editar matéria (RF02).
- * Uso: /materia/nova  ou  /materia/nova?editar=<id>
- */
 import { useEffect, useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Botao, Cabecalho, Campo, Carregando, Cartao, LinhaInterruptor, SeletorCor, Tela, useDesktop } from '@/components/ui';
-import { BotaoWeb, DISPLAY, Folha as FolhaWeb, Pagina, Topo, web } from '@/components/web/base';
+import { BotaoWeb, DISPLAY, Folha as FolhaWeb, Pagina, Topo, web } from '@/components/base';
 import { Brilho } from '@/components/Ilustracao';
-import { useToast } from '@/contexts/ToastContext';
+import { useToast } from '@/lib/ToastContext';
 import { mensagemDeErro } from '@/lib/erros';
 import { atualizarMateria, buscarMateria, criarMateria, listarMaterias, normalizarRevisoes } from '@/services/materias';
 import { cores, espaco, raio, CORES_MATERIA } from '@/theme';
@@ -59,7 +55,6 @@ export default function NovaMateria() {
     };
   }, [editar, toast]);
 
-  // Liga/desliga uma revisão (pelo menos uma precisa ficar ligada)
   function alternarRevisao(dias, ligar) {
     setForm((f) => {
       const atual = f.revisoes || [1, 7, 30];
@@ -99,7 +94,6 @@ export default function NovaMateria() {
 
   if (carregando) return <Tela><Carregando /></Tela>;
 
-  // A cor atual aparece entre as opções mesmo que não esteja na paleta rápida
   const paleta = CORES_RAPIDAS.includes(form.cor_hex) ? CORES_RAPIDAS : [...CORES_RAPIDAS.slice(0, 6), form.cor_hex];
 
   if (desktop) {

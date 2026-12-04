@@ -1,17 +1,9 @@
-/**
- * Campos de formulário específicos: data de estudo, caixa de seleção
- * (consentimento LGPD) e contador numérico (configuração do Pomodoro).
- */
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { deDataBR, hojeISO, mascararDataBR, paraDataBR, somarDias } from '@/lib/datas';
 import { cores, espaco, raio } from '@/theme';
 
-/**
- * Data de estudo (RN04): atalhos "Hoje" e "Ontem" + campo DD/MM/AAAA.
- * Funciona igual no celular e na web, sem bibliotecas extras.
- */
 export function SeletorData({ valor, aoMudar, erro }) {
   const hoje = hojeISO();
   const ontem = somarDias(hoje, -1);

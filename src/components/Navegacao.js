@@ -1,21 +1,15 @@
-/**
- * Barra de navegação responsiva (usada como `tabBar` das abas):
- * - Desktop (≥ 900 px): menu lateral roxo com logo, itens e "Sair".
- * - Celular: barra inferior branca com 5 abas.
- */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Logo from '@/components/Logo';
 import { Avatar } from '@/components/ui';
-import { web } from '@/components/web/base';
-import { useAuth } from '@/contexts/AuthContext';
-import { usePomodoro } from '@/contexts/PomodoroContext';
+import { web } from '@/components/base';
+import { useAuth } from '@/lib/AuthContext';
+import { usePomodoro } from '@/lib/PomodoroContext';
 import { confirmar } from '@/lib/confirmar';
 import { useTema } from '@/lib/tema';
 import { cores } from '@/theme';
 
-/** Rótulo e ícone de cada rota, no celular e no desktop. */
 export const ITENS = {
   index: { celular: 'Início', desktop: 'Visão geral', icone: 'home' },
   materias: { celular: 'Matérias', desktop: 'Matérias', icone: 'book' },
@@ -24,17 +18,12 @@ export const ITENS = {
   perfil: { celular: 'Perfil', desktop: 'Configurações', icone: 'person', iconeDesktop: 'settings' },
 };
 
-/** A aba "Matérias" fica destacada também dentro das telas de matéria. */
 function estaAtivo(state, indice) {
   const atual = state.routes[state.index]?.name || '';
   const nome = state.routes[indice].name;
   return state.index === indice || (nome === 'materias' && atual.startsWith('materia/'));
 }
 
-/**
- * O expo-router (SDK 58) entrega `emitter` + `navigateToTab` à barra
- * personalizada; versões anteriores entregavam `navigation`. Suportamos ambos.
- */
 function useNavegar({ state, emitter, navigateToTab, navigation }) {
   return (rota, indice) => {
     const evento = (emitter || navigation)?.emit({ type: 'tabPress', target: rota.key, canPreventDefault: true });

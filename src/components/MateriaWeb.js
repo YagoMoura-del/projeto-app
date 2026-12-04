@@ -1,7 +1,3 @@
-/**
- * Uma matéria — versão web (desktop): tabela de tópicos com as 3 revisões
- * (1, 7 e 30 dias) lado a lado e a situação de cada uma.
- */
 import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,7 +13,6 @@ const VISUAL = {
 };
 
 function CelulaRevisao({ r, hoje }) {
-  // Revisão desligada nesta matéria
   if (!r) return <Text style={[st.colRev, { color: web.tintaFraca, fontSize: 14 }]} accessibilityLabel="Revisão não usada">—</Text>;
   const s = statusDaRevisao(r, hoje);
   const v = VISUAL[s];

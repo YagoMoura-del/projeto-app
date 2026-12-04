@@ -1,4 +1,3 @@
-/** RF01 — Cadastro de nova conta, com consentimento LGPD (RNF03). */
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Link, router } from 'expo-router';
@@ -6,10 +5,10 @@ import { mascote } from '@/lib/mascote';
 import { Aviso, AvisoErro, Botao, Campo } from '@/components/ui';
 import { CaixaSelecao } from '@/components/campos';
 import LayoutEntrada from '@/components/LayoutEntrada';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/lib/AuthContext';
 import { explicarErro } from '@/lib/erros';
 import { cores, espaco } from '@/theme';
-import { DISPLAY } from '@/components/web/base';
+import { DISPLAY } from '@/components/base';
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -89,7 +88,7 @@ export default function Cadastro() {
         erro={erros.confirmacao}
         onSubmitEditing={aoCadastrar}
       />
-      {/* LGPD: consentimento explícito para o tratamento dos dados */}
+
       <CaixaSelecao marcado={form.aceite} aoMudar={alterar('aceite')} erro={erros.aceite} rotulo="Aceito a Política de Privacidade">
         <Text style={styles.aceite}>
           Li e aceito a{' '}
