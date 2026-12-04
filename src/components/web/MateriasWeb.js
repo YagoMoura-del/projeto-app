@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { formatarDataCurta } from '@/lib/datas';
+import { descreverIntervalos } from '@/lib/revisao';
 import { AcaoLinha, BotaoWeb, DISPLAY, Folha, Pagina, Secao, Topo, web } from './base';
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -27,6 +28,7 @@ function Linha({ m, aoExcluir, ultima }) {
           <Text style={st.sub} numberOfLines={1}>
             {plural(m.total_conteudos, 'tópico', 'tópicos')}
             {m.proxima_revisao ? `, próxima em ${formatarDataCurta(m.proxima_revisao)}` : ''}
+            {m.revisoes_config && m.revisoes_config.length < 3 ? `, revisões de ${descreverIntervalos(m.revisoes_config)}` : ''}
           </Text>
         </View>
       </View>

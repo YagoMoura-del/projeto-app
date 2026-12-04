@@ -246,7 +246,24 @@ export default function VisaoGeralWeb({ nome, painel, metricas, hoje, aoConcluir
         contexto={dataPorExtenso()}
         titulo={`Olá, ${primeiro}.`}
         apoio={apoio}
-        acoes={<BotaoWeb titulo="Registrar estudo" icone="add" onPress={() => router.navigate('/materias')} />}
+        acoes={
+          <>
+            <Pressable
+              onPress={() => router.push('/notificacoes')}
+              accessibilityRole="button"
+              accessibilityLabel={`Avisos${agora ? `: ${agora} revisões pendentes` : ''}`}
+              style={({ hovered }) => [st.sino, hovered && { backgroundColor: web.indigoNevoa }]}
+            >
+              <Ionicons name="notifications-outline" size={21} color={web.tinta} />
+              {agora ? (
+                <View style={[st.sinoContagem, atrasadas && { backgroundColor: web.atraso }]}>
+                  <Text style={st.sinoContagemTexto}>{agora > 9 ? '9+' : agora}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+            <BotaoWeb titulo="Registrar estudo" icone="add" onPress={() => router.navigate('/materias')} />
+          </>
+        }
       />
 
       <Secao titulo="Agenda de revisões" direita={<Legenda />} tour="agenda">
@@ -287,6 +304,9 @@ export default function VisaoGeralWeb({ nome, painel, metricas, hoje, aoConcluir
 }
 
 const st = StyleSheet.create({
+  sino: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: web.linha, backgroundColor: web.papel },
+  sinoContagem: { position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center', backgroundColor: web.indigo, borderWidth: 2, borderColor: web.fundo },
+  sinoContagemTexto: { color: web.sobreIndigo, fontSize: 11, fontWeight: '800' },
   agenda: { flexDirection: 'row', overflow: 'hidden' },
   dia: { flex: 1, minWidth: 0, paddingVertical: 14, paddingHorizontal: 6, alignItems: 'center', minHeight: 132 },
   diaSeparador: { borderLeftWidth: 1, borderLeftColor: web.linha },

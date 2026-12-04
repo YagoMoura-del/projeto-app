@@ -8,13 +8,23 @@
  * - Trocar de tema só muda o atributo data-tema do <html>: o navegador
  *   repinta tudo na hora, sem recarregar a página nem re-renderizar o React.
  * - A escolha (sistema, claro ou escuro) fica salva no navegador.
+ *
+ * No celular (Expo Go / app) as cores são fixas enquanto o app está aberto:
+ * ao abrir, o app escolhe a paleta pelo tema do aparelho (ou pela escolha do
+ * aluno) e, quando o aluno troca o tema, o app recarrega já com as novas cores.
  */
 import { useSyncExternalStore } from 'react';
-import { Platform } from 'react-native';
+import { Appearance, DevSettings, Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { mascote } from '@/lib/mascote';
 
 const WEB = Platform.OS === 'web' && typeof document !== 'undefined';
+const NATIVO = Platform.OS === 'ios' || Platform.OS === 'android';
 const CHAVE = 'rt-tema';
+const CHAVE_RECARGA = 'rt-tema-recarga';
+
+// Celular: esquema em uso desde que o app abriu (define a paleta de todas as telas)
+const esquemaNativo = NATIVO ? (Appearance.getColorScheme?.() === 'dark' ? 'escuro' : 'claro') : 'claro';
 
 const registradas = []; // [{ prefixo, claro, escuro }]
 let estilo = null;
@@ -24,7 +34,7 @@ let estilo = null;
  * Na web devolve variáveis CSS; fora da web devolve as cores claras.
  */
 export function criarCores(prefixo, claro, escuro) {
-  if (!WEB) return { ...claro };
+  if (!WEB) return { ...(esquemaNativo === 'escuro' ? escuro : claro) };
   registradas.push({ prefixo, claro, escuro });
   if (estilo) estilo.textContent = gerarCss();
   const saida = {};
@@ -68,6 +78,7 @@ function lerSalvo() {
 }
 
 function resolver(p = preferencia) {
+  if (NATIVO) return esquemaNativo; // no celular vale a paleta com que o app abriu
   if (p === 'sistema') return consultaEscuro?.matches ? 'escuro' : 'claro';
   return p;
 }
@@ -91,8 +102,56 @@ function aplicar({ animar = false } = {}) {
   ouvintes.forEach((f) => f());
 }
 
+// ---------- celular ----------
+function aplicarEsquemaNativo(p) {
+  const alvo = p === 'sistema' ? null : p === 'escuro' ? 'dark' : 'light';
+  try {
+    Appearance.setColorScheme?.(alvo ?? 'unspecified');
+  } catch {
+    try {
+      Appearance.setColorScheme?.(null);
+    } catch {
+      // versão sem suporte: segue o tema do aparelho
+    }
+  }
+}
+function recarregarApp() {
+  try {
+    DevSettings.reload();
+  } catch {
+    // fora do modo de desenvolvimento a troca vale ao abrir o app de novo
+  }
+}
+let iniciadoNativo = false;
+function iniciarTemaNativo() {
+  if (iniciadoNativo) return;
+  iniciadoNativo = true;
+  AsyncStorage.getItem(CHAVE)
+    .then((v) => {
+      preferencia = v === 'claro' || v === 'escuro' ? v : 'sistema';
+      ouvintes.forEach((f) => f());
+      if (preferencia === 'sistema') return;
+      aplicarEsquemaNativo(preferencia);
+      // Abriu com a paleta errada (o aparelho está no outro tema): recarrega uma vez.
+      // A marca de tempo evita recarregar sem parar se o aparelho não aceitar a troca.
+      if (preferencia !== esquemaNativo) {
+        AsyncStorage.getItem(CHAVE_RECARGA).then((t) => {
+          if (Date.now() - Number(t || 0) < 15000) return;
+          AsyncStorage.setItem(CHAVE_RECARGA, String(Date.now())).finally(recarregarApp);
+        });
+      }
+    })
+    .catch(() => {});
+  // No modo Sistema, se o aparelho trocar de tema com o app aberto, recarrega
+  Appearance.addChangeListener?.(({ colorScheme }) => {
+    const novo = colorScheme === 'dark' ? 'escuro' : 'claro';
+    if (preferencia === 'sistema' && novo !== esquemaNativo) recarregarApp();
+  });
+}
+
 /** Injeta as variáveis de cor e aplica o tema salvo (chamar uma vez, cedo). */
 export function iniciarTema() {
+  if (NATIVO) return iniciarTemaNativo();
   if (!WEB || estilo) return;
   estilo = document.createElement('style');
   estilo.id = 'rt-tema';
@@ -107,6 +166,18 @@ export function iniciarTema() {
 
 /** Muda o tema: 'sistema', 'claro' ou 'escuro'. */
 export function definirTema(p) {
+  if (NATIVO) {
+    preferencia = p;
+    ouvintes.forEach((f) => f());
+    AsyncStorage.setItem(CHAVE, p)
+      .catch(() => {})
+      .finally(() => {
+        aplicarEsquemaNativo(p);
+        const destino = p === 'sistema' ? (Appearance.getColorScheme?.() === 'dark' ? 'escuro' : 'claro') : p;
+        if (destino !== esquemaNativo) setTimeout(recarregarApp, 250);
+      });
+    return;
+  }
   preferencia = p;
   try {
     window.localStorage.setItem(CHAVE, p);
@@ -130,7 +201,7 @@ export function useTema() {
   const valor = useSyncExternalStore(assinar, instantaneo, () => 'sistema|claro');
   const [pref, tema] = valor.split('|');
   return {
-    disponivel: WEB,
+    disponivel: WEB || NATIVO,
     preferencia: pref,
     tema,
     escuro: tema === 'escuro',

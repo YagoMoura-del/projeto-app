@@ -31,6 +31,8 @@ import { useDados } from '@/hooks/useDados';
 import { confirmar } from '@/lib/confirmar';
 import { hojeISO } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
+import Medalha from '@/components/Medalha';
+import EscolherFoto from '@/components/EscolherFoto';
 import { useTema } from '@/lib/tema';
 import { mascote, useMascote } from '@/lib/mascote';
 import { XP_POR_NIVEL } from '@/lib/metricas';
@@ -52,23 +54,16 @@ async function entregarArquivo(nome, conteudo) {
   await Share.share({ title: nome, message: conteudo });
 }
 
-function Medalha({ conquista, tamanho = 52 }) {
+function MedalhaConquista({ conquista, tamanho = 56 }) {
   return (
     <View style={{ alignItems: 'center', width: tamanho + 24 }} accessibilityLabel={`${conquista.titulo}: ${conquista.ok ? 'desbloqueada' : 'bloqueada'}`}>
-      <View
-        style={[
-          styles.medalha,
-          { width: tamanho, height: tamanho, borderRadius: tamanho / 2, backgroundColor: conquista.ok ? `${conquista.cor}22` : cores.bloqueado },
-        ]}
-      >
-        <Ionicons name={conquista.ok ? conquista.icone : 'lock-closed'} size={tamanho * 0.5} color={conquista.ok ? conquista.cor : cores.bloqueadoIcone} />
-      </View>
+      <Medalha id={conquista.id} ok={conquista.ok} tamanho={tamanho} />
     </View>
   );
 }
 
 export default function Perfil() {
-  const { usuario, nome, sair, atualizarNome } = useAuth();
+  const { usuario, nome, foto, sair, atualizarNome } = useAuth();
   const { status, somAtivo, setSomAtivo, testarSom } = usePomodoro();
   const { avisos, definir } = usePreferencias();
   const toast = useToast();
@@ -150,7 +145,7 @@ export default function Perfil() {
       <LinhaInterruptor
         icone="moon-outline"
         titulo="Modo escuro"
-        descricao={tema.disponivel ? 'Deixa o site com fundo escuro' : 'Disponível na versão web'}
+        descricao={Platform.OS === 'web' ? 'Deixa o site com fundo escuro' : 'Deixa o app com fundo escuro (o app reinicia rapidinho)'}
         valor={tema.escuro}
         desabilitado={!tema.disponivel}
         aoMudar={(v) => tema.definir(v ? 'escuro' : 'claro')}
@@ -186,10 +181,13 @@ export default function Perfil() {
         <Text style={[fonte.legenda, { marginBottom: espaco.lg }]}>E-mail: {usuario?.email}</Text>
         <Botao titulo="Salvar" icone="checkmark" onPress={salvarNome} carregando={ocupado === 'nome'} />
       </Folha>
+      <Folha visivel={folha === 'foto'} aoFechar={() => setFolha(null)} titulo="Foto de perfil">
+        <EscolherFoto aoConcluir={() => setFolha(null)} />
+      </Folha>
       <Folha visivel={folha === 'conquistas'} aoFechar={() => setFolha(null)} titulo={`Conquistas (${desbloqueadas}/${conquistas.length})`}>
         {conquistas.map((c) => (
           <View key={c.id} style={styles.conquistaLinha}>
-            <Medalha conquista={c} tamanho={44} />
+            <MedalhaConquista conquista={c} tamanho={60} />
             <View style={{ flex: 1 }}>
               <Text style={styles.conquistaTitulo}>{c.titulo}</Text>
               <Text style={fonte.legenda}>{c.descricao}</Text>
@@ -204,29 +202,25 @@ export default function Perfil() {
         {privacidade}
       </Folha>
       <Folha visivel={folha === 'tema'} aoFechar={() => setFolha(null)} titulo="Tema do app">
-        {tema.disponivel ? (
-          [
-            ['sistema', 'phone-portrait-outline', 'Igual ao aparelho'],
-            ['claro', 'sunny-outline', 'Claro'],
-            ['escuro', 'moon-outline', 'Escuro'],
-          ].map(([valor, icone, titulo]) => (
-            <LinhaMenu
-              key={valor}
-              icone={icone}
-              titulo={titulo}
-              valor={tema.preferencia === valor ? 'Ativo' : undefined}
-              onPress={() => {
-                tema.definir(valor);
-                setFolha(null);
-              }}
-            />
-          ))
-        ) : (
-          <>
-            <LinhaMenu icone="sunny" titulo="Claro" valor="Ativo" onPress={() => setFolha(null)} />
-            <LinhaInterruptor icone="moon-outline" titulo="Escuro" descricao="Disponível na versão web" valor={false} desabilitado aoMudar={() => {}} />
-          </>
-        )}
+        {[
+          ['sistema', 'phone-portrait-outline', 'Igual ao aparelho'],
+          ['claro', 'sunny-outline', 'Claro'],
+          ['escuro', 'moon-outline', 'Escuro'],
+        ].map(([valor, icone, titulo]) => (
+          <LinhaMenu
+            key={valor}
+            icone={icone}
+            titulo={titulo}
+            valor={tema.preferencia === valor ? 'Ativo' : undefined}
+            onPress={() => {
+              setFolha(null);
+              tema.definir(valor);
+            }}
+          />
+        ))}
+        {Platform.OS !== 'web' ? (
+          <Text style={[fonte.legenda, { marginTop: espaco.md }]}>Ao trocar o tema, o app reinicia rapidinho para aplicar as novas cores.</Text>
+        ) : null}
       </Folha>
       <Folha visivel={folha === 'sobre'} aoFechar={() => setFolha(null)} titulo="Sobre o RevisãoTech">
         <View style={{ alignItems: 'center', marginBottom: espaco.lg }}>
@@ -251,8 +245,13 @@ export default function Perfil() {
       </View>
       <BarraProgresso valor={m?.progressoNivel ?? 0} altura={9} />
       <Text style={[fonte.legenda, { marginTop: 6 }]}>
-        {XP_POR_NIVEL - Math.round((m?.progressoNivel ?? 0) * XP_POR_NIVEL)} XP para o próximo nível · revisões valem 20 XP e cada minuto de foco, 2 XP
+        {XP_POR_NIVEL - Math.round((m?.progressoNivel ?? 0) * XP_POR_NIVEL)} XP para o próximo nível. Cada revisão vale 20 XP e cada minuto de foco, 2 XP.
       </Text>
+      <Pressable onPress={() => setFolha('conquistas')} accessibilityRole="button" accessibilityLabel="Ver conquistas" style={styles.medalhas}>
+        {conquistas.map((c) => (
+          <Medalha key={c.id} id={c.id} ok={c.ok} tamanho={44} />
+        ))}
+      </Pressable>
     </Cartao>
   );
 
@@ -287,7 +286,12 @@ export default function Perfil() {
         direita={<BotaoIcone icone="settings" rotulo="Configurações" cor={cores.primaria} tamanho={24} onPress={() => setFolha('config')} />}
       />
       <View style={styles.perfilCelular}>
-        <Avatar nome={nome} tamanho={96} onPress={editarPerfil} />
+        <Pressable onPress={() => setFolha('foto')} accessibilityRole="button" accessibilityLabel="Trocar foto de perfil">
+          <Avatar nome={nome} foto={foto} tamanho={96} />
+          <View style={styles.camera}>
+            <Ionicons name="camera" size={16} color={cores.branco} />
+          </View>
+        </Pressable>
         <Text style={[styles.nome, { textAlign: 'center', marginTop: espaco.md }]}>{nome}</Text>
         <Text style={[styles.papel, { textAlign: 'center' }]}>Estudante</Text>
         <Pressable onPress={editarPerfil} accessibilityRole="button" style={{ marginTop: 6 }}>
@@ -301,7 +305,7 @@ export default function Perfil() {
         <LinhaMenu
           icone="contrast"
           titulo="Tema do app"
-          valor={{ sistema: 'Igual ao aparelho', claro: 'Claro', escuro: 'Escuro' }[tema.disponivel ? tema.preferencia : 'claro']}
+          valor={{ sistema: 'Igual ao aparelho', claro: 'Claro', escuro: 'Escuro' }[tema.preferencia]}
           onPress={() => setFolha('tema')}
         />
         <LinhaMenu
@@ -321,6 +325,7 @@ export default function Perfil() {
 }
 
 const styles = StyleSheet.create({
+  camera: { position: 'absolute', right: 0, bottom: 0, width: 32, height: 32, borderRadius: 16, backgroundColor: cores.primaria, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: cores.fundo },
   linhaDesktop: { flexDirection: 'row', gap: espaco.xl, alignItems: 'flex-start' },
   cartaoPerfil: { flexDirection: 'row', alignItems: 'center', gap: espaco.xl, padding: espaco.xl },
   nome: { fontSize: 22, fontWeight: '800', color: cores.texto, letterSpacing: -0.4 },
@@ -335,7 +340,7 @@ const styles = StyleSheet.create({
   secao: { fontSize: 18, fontWeight: '800', color: cores.texto },
   verTodas: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   verTodasTexto: { color: cores.primaria, fontWeight: '700' },
-  medalhas: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: espaco.sm },
+  medalhas: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: espaco.sm, marginTop: espaco.md },
   medalha: { alignItems: 'center', justifyContent: 'center' },
   conquistaLinha: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, paddingVertical: espaco.sm },
   conquistaTitulo: { fontSize: 15, fontWeight: '800', color: cores.texto },

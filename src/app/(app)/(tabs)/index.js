@@ -116,7 +116,7 @@ function CartaoProgresso({ metricas }) {
 }
 
 export default function VisaoGeral() {
-  const { nome } = useAuth();
+  const { nome, usuario, foto } = useAuth();
   const toast = useToast();
   const pomodoro = usePomodoro();
   const desktop = useDesktop();
@@ -144,6 +144,13 @@ export default function VisaoGeral() {
     if (carregou) mascote.comentarPainel({ atrasadas: painel.atrasadas.length, hoje: painel.hoje.length, nome });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [carregou]);
+
+  // Conquista nova desde a última visita? A Revi mostra a medalha
+  const conquistasOk = (dados?.metricas?.conquistas || []).filter((c) => c.ok).length;
+  useEffect(() => {
+    if (carregou) mascote.verificarConquistas(usuario?.id, dados?.metricas?.conquistas);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [carregou, conquistasOk, usuario?.id]);
 
   const setPendentes = (fn) => setDados((d) => ({ ...d, pendentes: fn(d.pendentes) }));
 
@@ -212,11 +219,11 @@ export default function VisaoGeral() {
         <Text style={fonte.titulo}>Olá, {primeiroNome}!</Text>
         <Text style={styles.cabecalhoSub}>Vamos estudar hoje?</Text>
       </View>
-      <Pressable onPress={() => setFiltro('atrasadas')} accessibilityRole="button" accessibilityLabel={`Avisos: ${atrasadas} revisões atrasadas`} hitSlop={8} style={styles.sino}>
+      <Pressable onPress={() => router.push('/notificacoes')} accessibilityRole="button" accessibilityLabel={`Abrir avisos${atrasadas ? `: ${atrasadas} revisões atrasadas` : ''}`} hitSlop={8} style={styles.sino}>
         <Ionicons name="notifications-outline" size={26} color={cores.texto} />
         {avisos && atrasadas > 0 ? <View style={styles.sinoPonto} /> : null}
       </Pressable>
-      <Avatar nome={nome} tamanho={desktop ? 40 : 44} onPress={() => router.navigate('/perfil')} />
+      <Avatar nome={nome} foto={foto} tamanho={desktop ? 40 : 44} onPress={() => router.navigate('/perfil')} />
     </View>
   );
 

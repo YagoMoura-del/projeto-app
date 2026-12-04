@@ -3,7 +3,7 @@
  * Uso: /materia/nova  ou  /materia/nova?editar=<id>
  */
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Botao, Cabecalho, Campo, Carregando, Cartao, LinhaInterruptor, SeletorCor, Tela, useDesktop } from '@/components/ui';
@@ -11,9 +11,14 @@ import { BotaoWeb, DISPLAY, Folha as FolhaWeb, Pagina, Topo, web } from '@/compo
 import { Brilho } from '@/components/Ilustracao';
 import { useToast } from '@/contexts/ToastContext';
 import { mensagemDeErro } from '@/lib/erros';
-import { atualizarMateria, buscarMateria, criarMateria, listarMaterias } from '@/services/materias';
+import { atualizarMateria, buscarMateria, criarMateria, listarMaterias, normalizarRevisoes } from '@/services/materias';
 import { cores, espaco, raio, CORES_MATERIA } from '@/theme';
 
+const REVISOES_OPCOES = [
+  [1, 'Fixa o conteúdo logo no dia seguinte'],
+  [7, 'Reforça uma semana depois'],
+  [30, 'Confirma que ficou guardado na memória'],
+];
 const CORES_RAPIDAS = ['#3B2BB3', '#5B4BD6', '#2F80ED', '#14A38B', '#F5A623', '#EF5B5B', '#A3366B'];
 
 function voltar() {
@@ -25,7 +30,7 @@ export default function NovaMateria() {
   const { editar } = useLocalSearchParams();
   const desktop = useDesktop();
   const toast = useToast();
-  const [form, setForm] = useState({ nome: '', cor_hex: CORES_RAPIDAS[0] });
+  const [form, setForm] = useState({ nome: '', cor_hex: CORES_RAPIDAS[0], revisoes: [1, 7, 30] });
   const [existentes, setExistentes] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erroNome, setErroNome] = useState('');
@@ -38,7 +43,7 @@ export default function NovaMateria() {
         const [lista, materia] = await Promise.all([listarMaterias(), editar ? buscarMateria(editar) : null]);
         if (!ativo) return;
         setExistentes(lista);
-        if (materia) setForm({ nome: materia.nome, cor_hex: materia.cor_hex.toUpperCase() });
+        if (materia) setForm({ nome: materia.nome, cor_hex: materia.cor_hex.toUpperCase(), revisoes: normalizarRevisoes(materia.revisoes) });
         else {
           const usadas = new Set(lista.map((m) => m.cor_hex.toUpperCase()));
           setForm((f) => ({ ...f, cor_hex: CORES_MATERIA.find((c) => !usadas.has(c)) || CORES_RAPIDAS[0] }));
@@ -53,6 +58,20 @@ export default function NovaMateria() {
       ativo = false;
     };
   }, [editar, toast]);
+
+  // Liga/desliga uma revisão (pelo menos uma precisa ficar ligada)
+  function alternarRevisao(dias, ligar) {
+    setForm((f) => {
+      const atual = f.revisoes || [1, 7, 30];
+      if (!ligar && atual.length === 1) return f;
+      const nova = ligar ? [...new Set([...atual, dias])] : atual.filter((d) => d !== dias);
+      return { ...f, revisoes: [1, 7, 30].filter((d) => nova.includes(d)) };
+    });
+  }
+  const so1 = (form.revisoes || []).length === 1;
+  const notaRevisoes = editar
+    ? 'Vale para os próximos tópicos registrados nesta matéria. Os que já existem continuam com as revisões que têm.'
+    : 'Cada tópico desta matéria ganha uma revisão para cada opção ligada, contando a partir da data do estudo.';
 
   async function salvar() {
     const nome = form.nome.trim();
@@ -121,11 +140,29 @@ export default function NovaMateria() {
                 {form.nome.trim() || 'Nome da matéria'}
               </Text>
             </FolhaWeb>
-            <FolhaWeb style={{ marginTop: 20, padding: 20 }}>
+            <FolhaWeb style={{ marginTop: 20, padding: 20 }} tour="revisoes-materia">
               <Text style={styles.previaTitulo}>Revisões de cada tópico</Text>
-              <Text style={styles.previaTexto}>
-                Todo tópico registrado nesta matéria ganha três revisões: 1, 7 e 30 dias depois da data em que você estudou. É o método do RevisãoTech e vale para todas as matérias.
-              </Text>
+              {REVISOES_OPCOES.map(([d, descricao]) => {
+                const ligada = form.revisoes.includes(d);
+                return (
+                  <View key={d} style={styles.revisaoLinha}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.revisaoTitulo}>{d} dia{d > 1 ? 's' : ''} depois</Text>
+                      <Text style={styles.revisaoDescricao}>{descricao}</Text>
+                    </View>
+                    <Switch
+                      value={ligada}
+                      onValueChange={(v) => alternarRevisao(d, v)}
+                      disabled={ligada && so1}
+                      trackColor={{ true: web.indigo, false: web.desligado }}
+                      thumbColor="#fff"
+                      activeThumbColor="#fff"
+                      accessibilityLabel={`Revisão em ${d} dia${d > 1 ? 's' : ''}`}
+                    />
+                  </View>
+                );
+              })}
+              <Text style={[styles.previaTexto, { marginTop: 12, fontSize: 14 }]}>{so1 ? 'Pelo menos uma revisão precisa ficar ligada. ' : ''}{notaRevisoes}</Text>
             </FolhaWeb>
           </View>
         </View>
@@ -164,12 +201,20 @@ export default function NovaMateria() {
 
         <Text style={[styles.rotulo, { marginTop: espaco.xl }]}>Configurações de revisão</Text>
         <Cartao style={styles.revisoes}>
-          {[1, 7, 30].map((d) => (
-            <LinhaInterruptor key={d} titulo={`Revisão em ${d} dia${d > 1 ? 's' : ''}`} valor travado aoMudar={() => {}} />
-          ))}
-          <Text style={styles.nota}>
-            Todo tópico desta matéria é revisado em +1, +7 e +30 dias a partir da data do estudo (método 1-7-30).
-          </Text>
+          {REVISOES_OPCOES.map(([d, descricao]) => {
+            const ligada = form.revisoes.includes(d);
+            return (
+              <LinhaInterruptor
+                key={d}
+                titulo={`Revisão em ${d} dia${d > 1 ? 's' : ''}`}
+                descricao={descricao}
+                valor={ligada}
+                travado={ligada && so1}
+                aoMudar={(v) => alternarRevisao(d, v)}
+              />
+            );
+          })}
+          <Text style={styles.nota}>{so1 ? 'Pelo menos uma revisão precisa ficar ligada. ' : ''}{notaRevisoes}</Text>
         </Cartao>
 
         <Botao titulo={editar ? 'Salvar alterações' : 'Salvar matéria'} onPress={salvar} carregando={salvando} grande style={{ marginTop: espaco.xl }} />
@@ -179,6 +224,9 @@ export default function NovaMateria() {
 }
 
 const styles = StyleSheet.create({
+  revisaoLinha: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 1, borderTopColor: web.linha },
+  revisaoTitulo: { fontSize: 15, fontWeight: '700', color: web.tinta },
+  revisaoDescricao: { fontSize: 13, color: web.tintaSuave, marginTop: 2 },
   previaTitulo: { fontSize: 15, fontWeight: '800', color: web.tinta, marginBottom: 10 },
   previaNome: { fontFamily: DISPLAY, fontSize: 20, fontWeight: '700', color: web.tinta, flex: 1 },
   previaTexto: { fontSize: 15, lineHeight: 22, color: web.tintaSuave },

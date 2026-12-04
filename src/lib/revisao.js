@@ -20,13 +20,21 @@ export const DIFICULDADES = {
 
 export const LISTA_DIFICULDADES = Object.keys(DIFICULDADES);
 
-/** RN05: agenda das 3 revisões a partir da data de estudo. */
-export function gerarAgenda(dataEstudo) {
-  return INTERVALOS_DIAS.map((dias, i) => ({
+/** RN05: agenda das revisões a partir da data de estudo (padrão 1, 7 e 30 dias). */
+export function gerarAgenda(dataEstudo, intervalos = INTERVALOS_DIAS) {
+  return INTERVALOS_DIAS.filter((d) => intervalos.includes(d)).map((dias, i) => ({
     numero: i + 1,
     intervalo_dias: dias,
     data_prevista: somarDias(dataEstudo, dias),
   }));
+}
+
+/** "1, 7 e 30 dias" / "7 dias" / "1 e 30 dias" */
+export function descreverIntervalos(intervalos = INTERVALOS_DIAS) {
+  const l = INTERVALOS_DIAS.filter((d) => (intervalos || INTERVALOS_DIAS).includes(d));
+  const lista = l.length ? l : INTERVALOS_DIAS;
+  const texto = lista.length === 1 ? String(lista[0]) : `${lista.slice(0, -1).join(', ')} e ${lista[lista.length - 1]}`;
+  return `${texto} ${lista[lista.length - 1] === 1 ? 'dia' : 'dias'}`;
 }
 
 /** Situação de uma revisão em relação a hoje. */

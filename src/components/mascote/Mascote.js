@@ -8,6 +8,7 @@ import { usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Coruja from './Coruja';
+import Medalha from '@/components/Medalha';
 import { useDesktop } from '@/components/ui';
 import { DISPLAY } from '@/components/web/base';
 import { useAuth } from '@/contexts/AuthContext';
@@ -105,7 +106,14 @@ export default function Mascote() {
               <Ionicons name="close" size={16} color={cores.textoSuave} />
             </Pressable>
           </View>
-          <Text style={styles.fala}>{m.fala}</Text>
+          {m.medalha ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Medalha id={m.medalha} tamanho={64} />
+              <Text style={[styles.fala, { flex: 1 }]}>{m.fala}</Text>
+            </View>
+          ) : (
+            <Text style={styles.fala}>{m.fala}</Text>
+          )}
           <View style={styles.rabinho} />
         </View>
       ) : null}

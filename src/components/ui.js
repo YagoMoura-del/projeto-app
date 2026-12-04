@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -32,6 +33,7 @@ import {
   LARGURA_MAXIMA_DESKTOP,
 } from '@/theme';
 import { DIFICULDADES, LISTA_DIFICULDADES } from '@/lib/revisao';
+import { imagemDoAvatar } from '@/components/Medalha';
 
 /** true quando a janela é larga o bastante para o layout de desktop. */
 export function useDesktop() {
@@ -93,15 +95,24 @@ export function Tela({ children, rolar = false, style, refreshControl, edges = [
 }
 
 /** Círculo com a inicial do nome. */
-export function Avatar({ nome = '', tamanho = 36, onPress }) {
+/**
+ * Foto do aluno: foto enviada, corujinha escolhida ou a inicial do nome.
+ * `foto` vem de useAuth().foto ({ url, avatar }).
+ */
+export function Avatar({ nome = '', tamanho = 36, onPress, foto, rotulo = 'Abrir perfil', style }) {
+  const fonte = foto?.url ? { uri: foto.url } : foto?.avatar ? imagemDoAvatar(foto.avatar) : null;
   const corpo = (
-    <View style={[styles.avatar, { width: tamanho, height: tamanho, borderRadius: tamanho / 2 }]}>
-      <Text style={[styles.avatarTexto, { fontSize: tamanho * 0.42 }]}>{(nome.trim().charAt(0) || '?').toUpperCase()}</Text>
+    <View style={[styles.avatar, { width: tamanho, height: tamanho, borderRadius: tamanho / 2, overflow: 'hidden' }, style]}>
+      {fonte ? (
+        <Image source={fonte} style={{ width: tamanho, height: tamanho }} resizeMode="cover" accessibilityIgnoresInvertColors />
+      ) : (
+        <Text style={[styles.avatarTexto, { fontSize: tamanho * 0.42 }]}>{(nome.trim().charAt(0) || '?').toUpperCase()}</Text>
+      )}
     </View>
   );
   if (!onPress) return corpo;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Abrir perfil" hitSlop={6}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={rotulo} hitSlop={6}>
       {corpo}
     </Pressable>
   );

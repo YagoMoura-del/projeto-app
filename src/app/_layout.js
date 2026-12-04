@@ -16,9 +16,12 @@ import ConfiguracaoAusente from '@/components/ConfiguracaoAusente';
 import ConfirmacaoHost from '@/components/Confirmacao';
 import Mascote from '@/components/mascote/Mascote';
 import { carregarFontesWeb } from '@/components/web/base';
+import { iniciarTema, useTema } from '@/lib/tema';
+import { cores } from '@/theme';
 
-// Fonte dos títulos na versão web (Bricolage Grotesque)
+// Fonte dos títulos na versão web (Bricolage Grotesque) e tema claro/escuro
 carregarFontesWeb();
+iniciarTema();
 
 function Navegacao() {
   const { carregando, recuperandoSenha, concluirRecuperacao } = useAuth();
@@ -34,7 +37,7 @@ function Navegacao() {
   if (carregando) return <Carregando mensagem="Abrindo o RevisãoTech..." />;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.fundo } }}>
       <Stack.Screen name="(app)" />
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="privacidade" />
@@ -44,9 +47,10 @@ function Navegacao() {
 }
 
 export default function RootLayout() {
+  const { escuro } = useTema();
   return (
-    <SafeAreaProvider>
-      <StatusBar style="dark" />
+    <SafeAreaProvider style={{ backgroundColor: cores.fundo }}>
+      <StatusBar style={escuro ? 'light' : 'dark'} />
       {supabaseConfigurado ? (
         <ToastProvider>
           <AuthProvider>

@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Logo from '@/components/Logo';
+import { Avatar } from '@/components/ui';
 import { web } from '@/components/web/base';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePomodoro } from '@/contexts/PomodoroContext';
@@ -48,7 +49,7 @@ function useNavegar({ state, emitter, navigateToTab, navigation }) {
 function MenuLateral(props) {
   const { state } = props;
   const navegar = useNavegar(props);
-  const { sair, nome, usuario } = useAuth();
+  const { sair, nome, usuario, foto } = useAuth();
   const { status } = usePomodoro();
   const tema = useTema();
 
@@ -90,9 +91,7 @@ function MenuLateral(props) {
         })}
       </View>
       <View style={styles.lateralUsuario}>
-        <View style={styles.lateralAvatar}>
-          <Text style={styles.lateralAvatarTexto}>{(nome.trim().charAt(0) || '?').toUpperCase()}</Text>
-        </View>
+        <Avatar nome={nome} foto={foto} tamanho={36} style={styles.lateralAvatar} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.lateralNome} numberOfLines={1}>{nome}</Text>
           <Text style={styles.lateralEmail} numberOfLines={1}>{usuario?.email}</Text>

@@ -28,6 +28,7 @@ export default function TabsLayout() {
       {/* Rotas internas: não aparecem na barra, mas mantêm o menu visível */}
       <Tabs.Screen name="materia/nova" options={{ title: 'Nova matéria' }} />
       <Tabs.Screen name="materia/[id]" options={{ title: 'Matéria' }} />
+      <Tabs.Screen name="notificacoes" options={{ title: 'Avisos' }} />
     </Tabs>
   );
 }

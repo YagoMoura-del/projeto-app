@@ -19,6 +19,7 @@ let estado = {
   emocao: 'falando', // emoção do momento
   base: 'falando', // emoção de repouso (muda com o Pomodoro, por exemplo)
   fala: null, // texto do balão
+  medalha: null, // conquista mostrada no balão (id)
   falaId: 0,
   minimizada: false,
   oculta: false,
@@ -53,9 +54,9 @@ export const mascote = {
     if (estado.tutorial) return;
     if (estado.quieta && !opcoes.importante) fala = null;
     clearTimeout(timerFala);
-    mudar({ emocao, fala, falaId: estado.falaId + 1 });
+    mudar({ emocao, fala, medalha: opcoes.medalha || null, falaId: estado.falaId + 1 });
     const duracao = opcoes.duracao ?? (fala ? tempoDeLeitura(fala) : 2600);
-    timerFala = setTimeout(() => mudar({ emocao: estado.base, fala: null }), duracao);
+    timerFala = setTimeout(() => mudar({ emocao: estado.base, fala: null, medalha: null }), duracao);
   },
 
   /** Emoção de repouso (ex.: séria durante o foco, sonolenta na pausa). */
@@ -95,6 +96,31 @@ export const mascote = {
     }
   },
 
+  /**
+   * Compara as conquistas com as já vistas neste aparelho e comemora as novas.
+   * Na primeira vez só guarda (para não comemorar conquistas antigas de uma vez).
+   */
+  async verificarConquistas(idUsuario, conquistas = []) {
+    if (!idUsuario || !conquistas.length) return;
+    const chave = `rt-conquistas:${idUsuario}`;
+    try {
+      const salvo = await AsyncStorage.getItem(chave);
+      const feitas = conquistas.filter((c) => c.ok).map((c) => c.id);
+      await AsyncStorage.setItem(chave, JSON.stringify(feitas));
+      if (salvo == null) return;
+      const vistas = JSON.parse(salvo);
+      const nova = conquistas.find((c) => c.ok && !vistas.includes(c.id));
+      if (nova) {
+        setTimeout(
+          () => mascote.reagir('animada', `Conquista desbloqueada: ${nova.titulo}! ${nova.descricao.replace(/\.$/, '')} e você conseguiu.`, { importante: true, medalha: nova.id, duracao: 9000 }),
+          1200
+        );
+      }
+    } catch {
+      // sem armazenamento: só não comemora
+    }
+  },
+
   async jaViuTutorial(idUsuario) {
     try {
       const lista = JSON.parse((await AsyncStorage.getItem(CHAVE_TUTORIAL)) || '[]');
@@ -124,7 +150,7 @@ export const mascote = {
     if (/foco concluído/.test(m)) return mascote.reagir('pensativa', 'Esse foco não foi salvo. Da próxima vez escolha um tópico antes de começar.', { importante: true });
     if (/pausa encerrada/.test(m)) return mascote.reagir('falando', 'Pausa acabou! Bora para o próximo foco?', { importante: true });
     if (/criada!/.test(m)) return mascote.reagir('animada', 'Matéria nova na estante! Agora registre o que você estudou nela.');
-    if (/registrad|agendadas/.test(m)) return mascote.reagir('feliz', 'Anotado! Eu te lembro de revisar amanhã, daqui a 7 dias e daqui a 30.');
+    if (/registrad|agendadas/.test(m)) return mascote.reagir('feliz', 'Anotado! As revisões já estão na agenda. Eu te aviso quando chegar o dia.');
     if (/excluíd/.test(m)) return mascote.reagir('triste', 'Pronto, apaguei.');
     if (/exportad/.test(m)) return mascote.reagir('piscando', 'Seus dados, sua cópia. Guarde bem!');
     if (/atualizad/.test(m)) return mascote.reagir('feliz', 'Atualizado!');
@@ -165,6 +191,7 @@ export const DICAS = [
 
 /** Falas na primeira visita de cada tela (uma vez por sessão). */
 export const FALAS_DAS_TELAS = {
+  '/notificacoes': ['pensativa', 'Aqui ficam os avisos das suas revisões, separados por matéria. Dá para concluir direto daqui!'],
   '/login': ['falando', 'Oi! Eu sou a Revi. Entre na sua conta e vamos estudar.'],
   '/cadastro': ['animada', 'Que legal, conta nova! Preencha seus dados que eu te espero lá dentro.'],
   '/materias': ['pensativa', 'Aqui você registra o que estudou: matéria, tópico e data. As revisões eu marco sozinha.'],

@@ -3,11 +3,16 @@
  * Conta com edição do nome na própria página, nível e conquistas com
  * descrição visível, preferências e dados (LGPD).
  */
+import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { XP_POR_NIVEL } from '@/lib/metricas';
 import { BotaoWeb, DISPLAY, Folha, Pagina, Secao, Segmentos, Topo, web } from './base';
+import Medalha from '@/components/Medalha';
+import EscolherFoto from '@/components/EscolherFoto';
+import { Avatar, Folha as Janela } from '@/components/ui';
+import { useAuth } from '@/contexts/AuthContext';
 import { useTema } from '@/lib/tema';
 import { mascote, useMascote } from '@/lib/mascote';
 
@@ -43,6 +48,8 @@ export default function PerfilWeb({
   aoSair, aoExportar, aoExcluirConta,
 }) {
   const tema = useTema();
+  const { foto } = useAuth();
+  const [escolhendoFoto, setEscolhendoFoto] = useState(false);
   const revi = useMascote();
   const conquistas = m?.conquistas ?? [];
   const desbloqueadas = conquistas.filter((c) => c.ok).length;
@@ -57,9 +64,12 @@ export default function PerfilWeb({
           <Secao titulo="Conta">
             <Folha>
               <View style={[st.linha, st.divisor]}>
-                <View style={st.avatar}>
-                  <Text style={st.avatarTexto}>{(nome.trim().charAt(0) || '?').toUpperCase()}</Text>
-                </View>
+                <Pressable onPress={() => setEscolhendoFoto(true)} accessibilityRole="button" accessibilityLabel="Trocar foto de perfil" style={({ hovered }) => [hovered && { opacity: 0.85 }]}>
+                  <Avatar nome={nome} foto={foto} tamanho={56} />
+                  <View style={st.camera}>
+                    <Ionicons name="camera" size={12} color={web.sobreIndigo} />
+                  </View>
+                </Pressable>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={st.rotuloCampo}>Nome</Text>
                   <View style={st.campoLinha}>
@@ -94,10 +104,8 @@ export default function PerfilWeb({
               <Text style={st.notaPequena}>Cada revisão concluída vale 20 XP e cada minuto de foco, 2 XP.</Text>
               <View style={st.conquistas}>
                 {conquistas.map((c) => (
-                  <View key={c.id} style={[st.conquista, !c.ok && { opacity: 0.55 }]}>
-                    <View style={[st.medalha, { backgroundColor: c.ok ? `${c.cor}22` : web.bloqueado }]}>
-                      <Ionicons name={c.ok ? c.icone : 'lock-closed'} size={20} color={c.ok ? c.cor : web.bloqueadoIcone} />
-                    </View>
+                  <View key={c.id} style={st.conquista} accessibilityLabel={`${c.titulo}: ${c.ok ? 'desbloqueada' : 'bloqueada'}`}>
+                    <Medalha id={c.id} ok={c.ok} tamanho={58} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={st.conquistaTitulo}>{c.titulo}</Text>
                       <Text style={st.conquistaDescricao}>{c.descricao}</Text>
@@ -160,11 +168,15 @@ export default function PerfilWeb({
           </Text>
         </View>
       </View>
+      <Janela visivel={escolhendoFoto} aoFechar={() => setEscolhendoFoto(false)} titulo="Foto de perfil">
+        <EscolherFoto aoConcluir={() => setEscolhendoFoto(false)} />
+      </Janela>
     </Pagina>
   );
 }
 
 const st = StyleSheet.create({
+  camera: { position: 'absolute', right: -2, bottom: -2, width: 22, height: 22, borderRadius: 11, backgroundColor: web.indigo, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: web.papel },
   colunas: { flexDirection: 'row', gap: 36, alignItems: 'flex-start' },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingVertical: 16 },
   divisor: { borderBottomWidth: 1, borderBottomColor: web.linha },

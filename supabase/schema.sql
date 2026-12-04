@@ -53,6 +53,10 @@ create table if not exists public.materias (
   nome        text not null check (char_length(trim(nome)) between 1 and 60),
   cor_hex     text not null default '#4F46E5'
                 check (cor_hex ~ '^#[0-9A-Fa-f]{6}$'),
+  -- Revisões usadas pelos tópicos desta matéria (1, 7 e/ou 30 dias; pelo menos uma)
+  revisoes    smallint[] not null default '{1,7,30}'
+                constraint materias_revisoes_validas
+                check (cardinality(revisoes) between 1 and 3 and revisoes <@ array[1, 7, 30]::smallint[]),
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now(),
   -- Usada pelas FKs compostas das tabelas filhas (ver conteudos)
@@ -160,8 +164,8 @@ create trigger trg_conteudos_updated_at before update on public.conteudos
   for each row execute function public.set_updated_at();
 
 -- 7.2 RN05 — Motor de revisão espaçada.
--- Ao registrar um conteúdo, cria as 3 revisões somando exatamente
--- +1, +7 e +30 dias corridos à data do estudo. Fica no banco para que
+-- Ao registrar um conteúdo, cria as revisões escolhidas na matéria somando
+-- +1, +7 e/ou +30 dias corridos à data do estudo. Fica no banco para que
 -- a agenda seja gerada mesmo que o app falhe no meio do caminho.
 create or replace function public.gerar_revisoes()
 returns trigger
@@ -169,10 +173,18 @@ language plpgsql
 security definer  -- o app não tem permissão de INSERT/UPDATE de datas em revisoes
 set search_path = ''
 as $$
+declare
+  intervalos smallint[];
 begin
+  -- Usa as revisões escolhidas na matéria (padrão 1, 7 e 30 dias)
+  select m.revisoes into intervalos from public.materias m where m.id = new.materia_id;
+  if intervalos is null or cardinality(intervalos) = 0 then
+    intervalos := array[1, 7, 30]::smallint[];
+  end if;
+
   insert into public.revisoes (user_id, conteudo_id, numero, intervalo_dias, data_prevista)
-  select new.user_id, new.id, r.numero, r.dias, new.data_estudo + r.dias
-  from (values (1, 1), (2, 7), (3, 30)) as r(numero, dias);
+  select new.user_id, new.id, (row_number() over (order by x.dias))::smallint, x.dias, new.data_estudo + x.dias
+    from (select distinct unnest(intervalos) as dias) as x;
   return new;
 end;
 $$;
@@ -279,3 +291,26 @@ $$;
 
 revoke all on function public.excluir_minha_conta() from public, anon;
 grant execute on function public.excluir_minha_conta() to authenticated;
+
+
+-- -----------------------------------------------------------------------------
+-- 10. Fotos de perfil (Supabase Storage) — ver supabase/migracoes/2026-12-04_*.sql
+--     Bucket "avatares" público para leitura; cada aluno só grava em avatares/<seu id>/
+-- -----------------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatares', 'avatares', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+
+drop policy if exists "avatares_ver_proprio" on storage.objects;
+drop policy if exists "avatares_enviar_proprio" on storage.objects;
+drop policy if exists "avatares_trocar_proprio" on storage.objects;
+drop policy if exists "avatares_apagar_proprio" on storage.objects;
+create policy "avatares_ver_proprio" on storage.objects for select to authenticated
+  using (bucket_id = 'avatares' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "avatares_enviar_proprio" on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatares' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "avatares_trocar_proprio" on storage.objects for update to authenticated
+  using (bucket_id = 'avatares' and (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id = 'avatares' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "avatares_apagar_proprio" on storage.objects for delete to authenticated
+  using (bucket_id = 'avatares' and (storage.foldername(name))[1] = (select auth.uid())::text);

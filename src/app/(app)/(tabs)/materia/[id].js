@@ -30,7 +30,7 @@ import { useDados } from '@/hooks/useDados';
 import { confirmar } from '@/lib/confirmar';
 import { formatarDataCurta, hojeISO, paraDataBR } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
-import { gerarAgenda, statusDaRevisao, validarDataEstudo } from '@/lib/revisao';
+import { descreverIntervalos, gerarAgenda, statusDaRevisao, validarDataEstudo } from '@/lib/revisao';
 import { buscarMateria } from '@/services/materias';
 import { atualizarConteudo, criarConteudo, excluirConteudo, listarConteudosDaMateria } from '@/services/conteudos';
 import { cores, espaco, fonte, raio } from '@/theme';
@@ -117,7 +117,8 @@ export default function MateriaDetalhe() {
       } else {
         const c = await criarConteudo({ ...form, materia_id: id, titulo });
         setConteudos((lista) => [c, ...lista]);
-        toast.sucesso('Estudo registrado! 3 revisões foram agendadas.');
+        const n = c.revisoes?.length || 3;
+        toast.sucesso(`Estudo registrado! ${n} ${n === 1 ? 'revisão foi agendada' : 'revisões foram agendadas'}.`);
       }
       setForm(null);
     } catch (err) {
@@ -177,7 +178,7 @@ export default function MateriaDetalhe() {
   const revisoesFeitas = conteudos.reduce((s, c) => s + c.revisoes.filter((r) => r.concluida_em).length, 0);
   const revisoesTotal = conteudos.length * 3;
   const previa = form && !form.id && form.data_estudo && form.data_estudo !== 'invalida' && !validarDataEstudo(form.data_estudo, hoje)
-    ? gerarAgenda(form.data_estudo)
+    ? gerarAgenda(form.data_estudo, materia?.revisoes || undefined)
     : null;
 
   const focar = (c) => {
@@ -226,7 +227,7 @@ export default function MateriaDetalhe() {
           <EstadoVazio
             icone="document-text-outline"
             titulo="Nenhum tópico registrado"
-            mensagem="Registre o que você estudou. As revisões serão agendadas para 1, 7 e 30 dias depois da data do estudo."
+            mensagem={`Registre o que você estudou. As revisões serão agendadas para ${descreverIntervalos(materia.revisoes)} depois da data do estudo.`}
             acao={<Botao titulo="Registrar estudo" icone="add" onPress={abrirNovo} />}
           />
         }

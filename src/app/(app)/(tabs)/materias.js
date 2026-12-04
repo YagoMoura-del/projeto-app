@@ -81,8 +81,9 @@ function RegistrarConteudo({ materias, aoSalvar, semMoldura = false }) {
     if (Object.keys(e).length) return;
     setSalvando(true);
     try {
-      await criarConteudo({ ...form, titulo: form.titulo.trim() });
-      toast.sucesso('Conteúdo registrado! 3 revisões foram agendadas.');
+      const c = await criarConteudo({ ...form, titulo: form.titulo.trim() });
+      const n = c?.revisoes?.length || 3;
+      toast.sucesso(`Conteúdo registrado! ${n} ${n === 1 ? 'revisão foi agendada' : 'revisões foram agendadas'}.`);
       setForm({ titulo: '', materia_id: form.materia_id, dificuldade: null, data_estudo: hojeISO() });
       aoSalvar();
     } catch (err) {

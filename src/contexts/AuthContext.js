@@ -116,6 +116,11 @@ export function AuthProvider({ children }) {
     setSession((s) => (s ? { ...s, user: data.user } : s));
   }, []);
 
+  // Depois de trocar a foto: guarda o usuário atualizado que o Supabase devolveu
+  const atualizarUsuario = useCallback((user) => {
+    setSession((s) => (s && user ? { ...s, user } : s));
+  }, []);
+
   const valor = useMemo(
     () => ({
       session,
@@ -130,8 +135,11 @@ export function AuthProvider({ children }) {
       recuperarSenha,
       redefinirSenha,
       atualizarNome,
+      atualizarUsuario,
+      // Foto de perfil: endereço da foto enviada ou id da corujinha escolhida
+      foto: { url: session?.user?.user_metadata?.avatar_url || null, avatar: session?.user?.user_metadata?.avatar || null },
     }),
-    [session, carregando, recuperandoSenha, entrar, cadastrar, sair, recuperarSenha, redefinirSenha, atualizarNome]
+    [session, carregando, recuperandoSenha, entrar, cadastrar, sair, recuperarSenha, redefinirSenha, atualizarNome, atualizarUsuario]
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;

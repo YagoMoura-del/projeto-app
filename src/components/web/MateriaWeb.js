@@ -6,7 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { formatarDataCurta, paraDataBR } from '@/lib/datas';
-import { statusDaRevisao } from '@/lib/revisao';
+import { descreverIntervalos, statusDaRevisao } from '@/lib/revisao';
 import { AcaoLinha, BotaoWeb, DISPLAY, Dificuldade, Folha, Pagina, Topo, web } from './base';
 
 const VISUAL = {
@@ -17,7 +17,8 @@ const VISUAL = {
 };
 
 function CelulaRevisao({ r, hoje }) {
-  if (!r) return <View style={st.colRev} />;
+  // Revisão desligada nesta matéria
+  if (!r) return <Text style={[st.colRev, { color: web.tintaFraca, fontSize: 14 }]} accessibilityLabel="Revisão não usada">—</Text>;
   const s = statusDaRevisao(r, hoje);
   const v = VISUAL[s];
   return (
@@ -56,7 +57,7 @@ export default function MateriaWeb({ materia, conteudos, hoje, voltar, aoRegistr
       {conteudos.length === 0 ? (
         <Folha style={st.vazio}>
           <Text style={st.vazioTitulo}>O que você estudou de {materia.nome}?</Text>
-          <Text style={st.vazioTexto}>Registre o tópico e a data. As revisões ficam marcadas para 1, 7 e 30 dias depois.</Text>
+          <Text style={st.vazioTexto}>Registre o tópico e a data. As revisões ficam marcadas para {descreverIntervalos(materia?.revisoes)} depois.</Text>
           <BotaoWeb titulo="Registrar estudo" icone="add" onPress={aoRegistrar} style={{ marginTop: 18, alignSelf: 'flex-start' }} />
         </Folha>
       ) : (
@@ -75,8 +76,8 @@ export default function MateriaWeb({ materia, conteudos, hoje, voltar, aoRegistr
               <Text style={[st.colTopico, st.topico]} numberOfLines={2}>{c.titulo}</Text>
               <View style={st.colDif}><Dificuldade valor={c.dificuldade} /></View>
               <Text style={[st.colData, st.texto]}>{paraDataBR(c.data_estudo)}</Text>
-              {[1, 2, 3].map((n) => (
-                <CelulaRevisao key={n} r={c.revisoes.find((r) => r.numero === n)} hoje={hoje} />
+              {[1, 7, 30].map((d) => (
+                <CelulaRevisao key={d} r={c.revisoes.find((r) => r.intervalo_dias === d)} hoje={hoje} />
               ))}
               <View style={st.colAcoes}>
                 <AcaoLinha icone="timer-outline" rotulo={`Estudar ${c.titulo} com o Pomodoro`} onPress={() => aoFocar(c)} />
