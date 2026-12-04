@@ -706,7 +706,7 @@ const styles = StyleSheet.create({
     ...(Platform.OS === 'web' ? { boxShadow: '0 0 8px rgba(59, 43, 179, 0.12)' } : null),
   },
   // outlineStyle só existe no navegador: no Android/iOS o valor 'none' é inválido.
-  input: { flex: 1, fontSize: 16, color: cores.texto, paddingVertical: 13, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : null) },
+  input: { flex: 1, minWidth: 0, fontSize: 16, color: cores.texto, paddingVertical: 13, ...(Platform.OS === 'web' ? { outlineStyle: 'none' } : null) },
   erroCampo: { color: cores.perigo, fontSize: 13, marginTop: 4 },
   opcao: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, paddingVertical: 13, paddingHorizontal: espaco.md, borderRadius: raio.sm },
   opcaoTexto: { flex: 1, fontSize: 15, color: cores.texto, fontWeight: '600' },

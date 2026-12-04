@@ -96,15 +96,15 @@ export default function Login() {
   return (
     <LayoutEntrada>
       <AvisoErro erro={erroGeral} />
-      <Botao titulo="Entrar" icone="person" onPress={aoEntrar} carregando={enviando} grande />
-      <Botao titulo="Criar conta" icone="add" variante="contorno" grande onPress={() => router.push('/cadastro')} style={{ marginTop: espaco.md }} />
+      {campos}
+      <Botao titulo="Entrar" icone="person" onPress={aoEntrar} carregando={enviando} grande style={{ marginTop: espaco.xl }} />
       <View style={styles.divisor}>
         <View style={styles.linha} />
         <Text style={styles.ou}>ou</Text>
         <View style={styles.linha} />
       </View>
-      <Text style={styles.dicaCelular}>Já tem conta? Preencha e toque em Entrar.</Text>
-      {campos}
+      <Text style={styles.dicaCelular}>Ainda não tem conta?</Text>
+      <Botao titulo="Criar conta" icone="add" variante="contorno" grande onPress={() => router.push('/cadastro')} />
     </LayoutEntrada>
   );
 }
