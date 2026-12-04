@@ -5,6 +5,7 @@
  */
 import { View } from 'react-native';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
+import { web } from './base';
 
 const DIAS = 36;
 const REVISOES = [0, 1, 7, 30];
@@ -15,11 +16,11 @@ const aposRevisao = (t, k) => Math.exp(-(t - REVISOES[k]) / ESTABILIDADE[k]) * 0
 
 export default function CurvaMemoria({ largura = 560, altura = 280, claro = false, cores = {} }) {
   const c = {
-    linha: claro ? 'rgba(255,255,255,0.18)' : '#E4E1F0',
-    texto: claro ? 'rgba(255,255,255,0.7)' : '#55507A',
-    sem: claro ? 'rgba(255,255,255,0.35)' : '#C9C4E0',
-    com: claro ? '#FFFFFF' : '#3B2BB3',
-    ponto: claro ? '#F2A93B' : '#F2A93B',
+    linha: claro ? 'rgba(255,255,255,0.18)' : web.linha,
+    texto: claro ? 'rgba(255,255,255,0.7)' : web.tintaSuave,
+    sem: claro ? 'rgba(255,255,255,0.35)' : web.curvaSem,
+    com: claro ? '#FFFFFF' : web.indigo,
+    ponto: web.destaque,
     ...cores,
   };
   const margem = { esq: 8, dir: 8, topo: 16, base: 40 };

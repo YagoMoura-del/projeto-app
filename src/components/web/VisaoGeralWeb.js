@@ -34,11 +34,11 @@ function Agenda({ dias }) {
             style={[st.dia, i > 0 && st.diaSeparador, hoje && st.diaHoje]}
             accessibilityLabel={`${hoje ? 'Hoje' : `${DIA_CURTO[data.getDay()]} ${data.getDate()}`}: ${d.pendentes} revisões pendentes${d.atrasadas ? `, ${d.atrasadas} atrasadas` : ''}${d.feitas ? `, ${d.feitas} feitas` : ''}`}
           >
-            <Text style={[st.diaSemana, hoje && { color: '#fff' }, passado && { color: web.tintaFraca }]}>
+            <Text style={[st.diaSemana, hoje && { color: web.sobreIndigo }, passado && { color: web.tintaFraca }]}>
               {hoje ? 'hoje' : DIA_CURTO[data.getDay()]}
             </Text>
-            <Text style={[st.diaNumero, hoje && { color: '#fff' }, passado && { color: web.tintaFraca }]}>{data.getDate()}</Text>
-            <Text style={[st.diaMes, hoje && { color: 'rgba(255,255,255,0.7)' }]}>{inicioDeMes ? data.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : ' '}</Text>
+            <Text style={[st.diaNumero, hoje && { color: web.sobreIndigo }, passado && { color: web.tintaFraca }]}>{data.getDate()}</Text>
+            <Text style={[st.diaMes, hoje && { color: web.sobreIndigo, opacity: 0.7 }]}>{inicioDeMes ? data.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : ' '}</Text>
             <View style={st.marcas}>
               {d.itens.slice(0, 12).map((it) => (
                 <View
@@ -46,8 +46,8 @@ function Agenda({ dias }) {
                   style={[
                     st.marca,
                     it.status === 'feita'
-                      ? { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: hoje ? 'rgba(255,255,255,0.7)' : web.linhaForte }
-                      : { backgroundColor: hoje ? '#fff' : it.cor },
+                      ? { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: hoje ? web.sobreIndigo : web.linhaForte }
+                      : { backgroundColor: hoje ? web.sobreIndigo : it.cor },
                     it.status === 'atrasada' && { borderWidth: 2, borderColor: web.atraso },
                   ]}
                 />
@@ -327,8 +327,8 @@ const st = StyleSheet.create({
   grandeUnidade: { fontSize: 15, color: web.tintaSuave },
   variacao: { fontSize: 13, fontWeight: '700', marginLeft: 'auto' },
   barras: { flexDirection: 'row', gap: 8, height: 110, marginTop: 14 },
-  barraTrilho: { flex: 1, width: '100%', justifyContent: 'flex-end', backgroundColor: '#ECEAF5', borderRadius: 6, overflow: 'hidden' },
-  barra: { width: '100%', backgroundColor: '#A99FEA', borderRadius: 6 },
+  barraTrilho: { flex: 1, width: '100%', justifyContent: 'flex-end', backgroundColor: web.trilho, borderRadius: 6, overflow: 'hidden' },
+  barra: { width: '100%', backgroundColor: web.barra, borderRadius: 6 },
   barraDia: { fontSize: 12, color: web.tintaFraca },
   numeroLinha: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 11, borderTopWidth: 1, borderTopColor: web.linha },
   numeroRotulo: { fontSize: 15, color: web.tintaSuave },

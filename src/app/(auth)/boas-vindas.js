@@ -19,8 +19,8 @@ function Fundo() {
     <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
       <Defs>
         <LinearGradient id="bv" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#F7F5FF" />
-          <Stop offset="1" stopColor="#E6E0FD" />
+          <Stop offset="0" stopColor={cores.fundo} />
+          <Stop offset="1" stopColor={cores.lavanda} />
         </LinearGradient>
       </Defs>
       <Rect width="100%" height="100%" fill="url(#bv)" />

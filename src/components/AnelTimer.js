@@ -17,7 +17,7 @@ export default function AnelTimer({ tamanho = 260, traco = 14, progresso = 0, co
             <Stop offset="1" stopColor="#B6ABF5" />
           </LinearGradient>
         </Defs>
-        <Circle cx={tamanho / 2} cy={tamanho / 2} r={r} stroke="#ECE9FB" strokeWidth={traco} fill="#FFFFFF" />
+        <Circle cx={tamanho / 2} cy={tamanho / 2} r={r} stroke={cores.trilho} strokeWidth={traco} fill={cores.superficie} />
         <Circle
           cx={tamanho / 2}
           cy={tamanho / 2}

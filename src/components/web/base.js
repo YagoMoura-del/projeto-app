@@ -11,24 +11,89 @@
 import { Children } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { criarCores, iniciarTema } from '@/lib/tema';
 
-export const web = {
-  tinta: '#17123F',
-  tintaSuave: '#55507A',
-  tintaFraca: '#8A86A8',
-  indigo: '#3B2BB3',
-  indigoEscuro: '#2A1E8C',
-  indigoNevoa: '#ECEAFB',
-  fundo: '#F3F2F9',
-  papel: '#FFFFFF',
-  linha: '#E4E1F0',
-  linhaForte: '#D3CFE6',
-  atraso: '#D93F4C',
-  atrasoNevoa: '#FBE9EB',
-  feito: '#1E9E6A',
-  feitoNevoa: '#E4F5EC',
-  menu: '#1E1660',
-};
+export const web = criarCores(
+  'w',
+  {
+    tinta: '#17123F',
+    tintaSuave: '#55507A',
+    tintaFraca: '#8A86A8',
+    indigo: '#3B2BB3',
+    indigoEscuro: '#2A1E8C',
+    indigoNevoa: '#ECEAFB',
+    sobreIndigo: '#FFFFFF', // texto/ícone em cima do índigo
+    fundo: '#F3F2F9',
+    papel: '#FFFFFF',
+    linha: '#E4E1F0',
+    linhaForte: '#D3CFE6',
+    grade: '#EFEDF6',
+    trilho: '#ECEAF5',
+    hover: '#FAF9FE',
+    hoverSuave: '#F7F6FC',
+    segmentos: '#E8E6F3',
+    barra: '#A99FEA',
+    atraso: '#D93F4C',
+    atrasoNevoa: '#FBE9EB',
+    atrasoBorda: '#F0C6CB',
+    feito: '#1E9E6A',
+    feitoNevoa: '#E4F5EC',
+    medio: '#C27A0E',
+    pausa: '#0F9F8A',
+    destaque: '#F2A93B',
+    avisoFundo: '#FFF4E2',
+    avisoTexto: '#7A4505',
+    avisoIcone: '#A15C07',
+    bloqueado: '#F0EEF8',
+    bloqueadoIcone: '#A9A4C8',
+    desligado: '#D6D2EE',
+    curvaSem: '#C9C4E0',
+    menu: '#1E1660',
+    menuAtivo: '#FFFFFF',
+    menuAtivoTexto: '#17123F',
+    menuBorda: 'transparent',
+    sombra: 'rgba(23,18,63,0.08)',
+  },
+  {
+    tinta: '#EEECFA',
+    tintaSuave: '#B3AED0',
+    tintaFraca: '#8580A8',
+    indigo: '#A497FF',
+    indigoEscuro: '#BEB5FF',
+    indigoNevoa: '#29244F',
+    sobreIndigo: '#15112E',
+    fundo: '#121026',
+    papel: '#1B1834',
+    linha: '#2C2848',
+    linhaForte: '#3C3762',
+    grade: '#26223F',
+    trilho: '#2A2648',
+    hover: '#221E3F',
+    hoverSuave: '#221E3F',
+    segmentos: '#0E0C20',
+    barra: '#6A5ED0',
+    atraso: '#FF6B7A',
+    atrasoNevoa: '#3B1C26',
+    atrasoBorda: '#5A2A36',
+    feito: '#4CC98B',
+    feitoNevoa: '#16352B',
+    medio: '#E5A54A',
+    pausa: '#3CCBB4',
+    destaque: '#F2A93B',
+    avisoFundo: '#33260F',
+    avisoTexto: '#F3C984',
+    avisoIcone: '#F0A04B',
+    bloqueado: '#25213F',
+    bloqueadoIcone: '#6C6790',
+    desligado: '#3C3762',
+    curvaSem: '#4A4570',
+    menu: '#0C0A1D',
+    menuAtivo: '#2B2554',
+    menuAtivoTexto: '#F1EFFF',
+    menuBorda: '#211D3B',
+    sombra: 'rgba(0,0,0,0.35)',
+  }
+);
 
 /** Fonte de títulos (web). No celular usa a fonte do sistema. */
 export const DISPLAY = Platform.OS === 'web' ? "'Bricolage Grotesque', system-ui, sans-serif" : undefined;
@@ -38,6 +103,7 @@ let fontesCarregadas = false;
 export function carregarFontesWeb() {
   if (Platform.OS !== 'web' || fontesCarregadas || typeof document === 'undefined') return;
   fontesCarregadas = true;
+  iniciarTema();
   const pre = document.createElement('link');
   pre.rel = 'preconnect';
   pre.href = 'https://fonts.gstatic.com';
@@ -95,7 +161,7 @@ const CSS_ANIMACOES = `
   transition: background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease, transform .12s ease, box-shadow .16s ease;
 }
 [data-linha] { transition: background-color .16s ease; }
-[data-linha]:hover { background-color: #FAF9FE; }
+[data-linha]:hover { background-color: var(--rt-w-hover); }
 [data-trilho] { transition: width .9s linear, background-color .3s ease; }
 input, textarea { transition: border-color .16s ease, box-shadow .16s ease; }
 
@@ -199,10 +265,10 @@ export function AcaoLinha({ icone, rotulo, onPress, perigo, mostrarRotulo = fals
 /** Botões da versão web: primário (índigo), secundário (contorno) e sutil. */
 export function BotaoWeb({ titulo, icone, onPress, variante = 'primario', carregando, desabilitado, style }) {
   const v = {
-    primario: { fundo: web.indigo, fundoHover: web.indigoEscuro, texto: '#fff', borda: web.indigo },
+    primario: { fundo: web.indigo, fundoHover: web.indigoEscuro, texto: web.sobreIndigo, borda: web.indigo },
     secundario: { fundo: web.papel, fundoHover: web.indigoNevoa, texto: web.indigo, borda: web.linhaForte },
     sutil: { fundo: 'transparent', fundoHover: web.indigoNevoa, texto: web.indigo, borda: 'transparent' },
-    perigo: { fundo: web.papel, fundoHover: web.atrasoNevoa, texto: web.atraso, borda: '#F0C6CB' },
+    perigo: { fundo: web.papel, fundoHover: web.atrasoNevoa, texto: web.atraso, borda: web.atrasoBorda },
   }[variante];
   return (
     <Pressable
@@ -238,7 +304,7 @@ export function Segmentos({ opcoes, valor, aoMudar, rotulo }) {
             accessibilityRole="tab"
             accessibilityLabel={o.rotulo}
             accessibilityState={{ selected: ativo }}
-            style={({ hovered }) => [s.segmento, ativo && s.segmentoAtivo, hovered && !ativo && { backgroundColor: 'rgba(59,43,179,0.06)' }]}
+            style={({ hovered }) => [s.segmento, ativo && s.segmentoAtivo, hovered && !ativo && { backgroundColor: web.hover }]}
           >
             <Text style={[s.segmentoTexto, ativo && { color: web.tinta }]}>{o.rotulo}</Text>
           </Pressable>
@@ -249,7 +315,7 @@ export function Segmentos({ opcoes, valor, aoMudar, rotulo }) {
 }
 
 /** Marcador de dificuldade em texto colorido (sem "pílula"). */
-const DIF = { facil: ['Fácil', '#1E9E6A'], medio: ['Médio', '#C27A0E'], dificil: ['Difícil', '#D93F4C'] };
+const DIF = { facil: ['Fácil', web.feito], medio: ['Médio', web.medio], dificil: ['Difícil', web.atraso] };
 export function Dificuldade({ valor }) {
   const [rotulo, cor] = DIF[valor] || DIF.medio;
   return (
@@ -276,8 +342,8 @@ export const s = StyleSheet.create({
   acaoLinhaTexto: { fontSize: 14, fontWeight: '600', color: web.tintaSuave },
   botao: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 42, paddingHorizontal: 18, borderRadius: 10, borderWidth: 1 },
   botaoTexto: { fontSize: 15, fontWeight: '700' },
-  segmentos: { flexDirection: 'row', backgroundColor: '#E8E6F3', borderRadius: 10, padding: 3, alignSelf: 'flex-start' },
+  segmentos: { flexDirection: 'row', backgroundColor: web.segmentos, borderRadius: 10, padding: 3, alignSelf: 'flex-start' },
   segmento: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 8 },
-  segmentoAtivo: { backgroundColor: web.papel, shadowColor: '#17123F', shadowOpacity: 0.08, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
+  segmentoAtivo: { backgroundColor: web.papel, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
   segmentoTexto: { fontSize: 14, fontWeight: '700', color: web.tintaSuave },
 });

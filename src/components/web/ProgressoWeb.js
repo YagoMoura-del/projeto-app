@@ -72,7 +72,7 @@ function Grafico({ dias }) {
               style={[
                 st.barra,
                 { animationDelay: `${0.2 + (i / dias.length) * 0.4}s` },
-                { height: d.minutos ? `${Math.max(3, (d.minutos / max) * 100)}%` : 2, backgroundColor: d.minutos ? '#9C91EC' : web.linha },
+                { height: d.minutos ? `${Math.max(3, (d.minutos / max) * 100)}%` : 2, backgroundColor: d.minutos ? web.barra : web.linha },
                 i === dias.length - 1 && d.minutos && { backgroundColor: web.indigo },
                 foco?.data === d.data && { backgroundColor: web.indigoEscuro },
               ]}
@@ -120,7 +120,7 @@ function Historico({ itens }) {
         const revisao = h.tipo === 'revisao';
         return (
           <View key={h.id} style={[st.histLinha, i > 0 && st.divisor]}>
-            <Ionicons name={revisao ? 'checkmark-circle' : 'timer'} size={20} color={revisao ? (h.noPrazo === false ? '#C27A0E' : web.feito) : web.indigo} />
+            <Ionicons name={revisao ? 'checkmark-circle' : 'timer'} size={20} color={revisao ? (h.noPrazo === false ? web.medio : web.feito) : web.indigo} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={st.histTitulo} numberOfLines={1}>{h.titulo}</Text>
               <Text style={st.histDetalhe} numberOfLines={1}>
@@ -188,7 +188,7 @@ const st = StyleSheet.create({
   graficoInfo: { fontSize: 15, color: web.tintaSuave },
   graficoEscala: { fontSize: 13, color: web.tintaFraca },
   grafico: { height: 220, flexDirection: 'row', alignItems: 'flex-end', borderBottomWidth: 1, borderBottomColor: web.linhaForte },
-  grade: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: '#EFEDF6' },
+  grade: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: web.grade },
   barra: { width: '100%', maxWidth: 64, alignSelf: 'center', borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   eixo: { fontSize: 12, color: web.tintaFraca, textAlign: 'center', overflow: 'visible' },
   colunas: { flexDirection: 'row', gap: 32, marginTop: 36, alignItems: 'flex-start' },
@@ -196,7 +196,7 @@ const st = StyleSheet.create({
   cor: { width: 10, height: 10, borderRadius: 3 },
   retLinha: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 14 },
   retNome: { width: 170, fontSize: 15, fontWeight: '700', color: web.tinta },
-  retTrilho: { flex: 1, height: 8, borderRadius: 4, backgroundColor: '#ECEAF5', overflow: 'hidden' },
+  retTrilho: { flex: 1, height: 8, borderRadius: 4, backgroundColor: web.trilho, overflow: 'hidden' },
   retValor: { height: 8, borderRadius: 4 },
   retPct: { width: 44, textAlign: 'right', fontFamily: DISPLAY, fontSize: 17, fontWeight: '700', color: web.tinta },
   retTotal: { width: 90, textAlign: 'right', fontSize: 13, color: web.tintaFraca },

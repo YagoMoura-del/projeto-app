@@ -18,8 +18,8 @@ function FundoLavanda() {
     <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
       <Defs>
         <LinearGradient id="lav" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#F6F4FF" />
-          <Stop offset="1" stopColor="#E3DDFC" />
+          <Stop offset="0" stopColor={cores.fundo} />
+          <Stop offset="1" stopColor={cores.lavanda} />
         </LinearGradient>
       </Defs>
       <Rect width="100%" height="100%" fill="url(#lav)" />

@@ -11,6 +11,7 @@ import { web } from '@/components/web/base';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePomodoro } from '@/contexts/PomodoroContext';
 import { confirmar } from '@/lib/confirmar';
+import { useTema } from '@/lib/tema';
 import { cores } from '@/theme';
 
 /** Rótulo e ícone de cada rota, no celular e no desktop. */
@@ -49,6 +50,7 @@ function MenuLateral(props) {
   const navegar = useNavegar(props);
   const { sair, nome, usuario } = useAuth();
   const { status } = usePomodoro();
+  const tema = useTema();
 
   async function aoSair() {
     const ok = await confirmar({
@@ -80,8 +82,8 @@ function MenuLateral(props) {
               accessibilityState={{ selected: ativo }}
               style={({ hovered }) => [styles.lateralItem, ativo && styles.lateralItemAtivo, hovered && !ativo && { backgroundColor: 'rgba(255,255,255,0.07)' }]}
             >
-              <Ionicons name={ativo ? icone : `${icone}-outline`} size={19} color={ativo ? web.tinta : 'rgba(255,255,255,0.78)'} />
-              <Text style={[styles.lateralTexto, ativo && { color: web.tinta, fontWeight: '700' }]}>{item.desktop}</Text>
+              <Ionicons name={ativo ? icone : `${icone}-outline`} size={19} color={ativo ? web.menuAtivoTexto : 'rgba(255,255,255,0.78)'} />
+              <Text style={[styles.lateralTexto, ativo && { color: web.menuAtivoTexto, fontWeight: '700' }]}>{item.desktop}</Text>
               {rota.name === 'pomodoro' && status === 'rodando' ? <View style={styles.bolinhaAtiva} dataSet={{ anim: 'pulso' }} /> : null}
             </Pressable>
           );
@@ -95,6 +97,14 @@ function MenuLateral(props) {
           <Text style={styles.lateralNome} numberOfLines={1}>{nome}</Text>
           <Text style={styles.lateralEmail} numberOfLines={1}>{usuario?.email}</Text>
         </View>
+        <Pressable
+          onPress={tema.alternar}
+          accessibilityRole="button"
+          accessibilityLabel={tema.escuro ? 'Usar tema claro' : 'Usar tema escuro'}
+          style={({ hovered }) => [styles.lateralSair, hovered && { backgroundColor: 'rgba(255,255,255,0.1)' }]}
+        >
+          <Ionicons name={tema.escuro ? 'sunny-outline' : 'moon-outline'} size={18} color="rgba(255,255,255,0.8)" />
+        </Pressable>
         <Pressable
           onPress={aoSair}
           accessibilityRole="button"
@@ -147,10 +157,10 @@ export default function Navegacao(props) {
 }
 
 const styles = StyleSheet.create({
-  lateral: { width: 248, backgroundColor: web.menu, paddingHorizontal: 14, paddingTop: 26, paddingBottom: 16 },
+  lateral: { width: 248, backgroundColor: web.menu, borderRightWidth: 1, borderRightColor: web.menuBorda, paddingHorizontal: 14, paddingTop: 26, paddingBottom: 16 },
   lateralLogo: { paddingHorizontal: 10, marginBottom: 34 },
   lateralItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 10 },
-  lateralItemAtivo: { backgroundColor: '#FFFFFF' },
+  lateralItemAtivo: { backgroundColor: web.menuAtivo },
   lateralTexto: { color: 'rgba(255,255,255,0.86)', fontSize: 15, fontWeight: '600', flex: 1 },
   lateralUsuario: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 14, paddingHorizontal: 4, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)' },
   lateralAvatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#5B4BD6', alignItems: 'center', justifyContent: 'center' },

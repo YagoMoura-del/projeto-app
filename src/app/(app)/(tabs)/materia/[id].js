@@ -39,7 +39,7 @@ const VISUAL_STATUS = {
   concluida: { cor: cores.sucesso, fundo: cores.sucessoClaro, icone: 'checkmark', rotulo: 'Feita' },
   atrasada: { cor: cores.perigo, fundo: cores.perigoClaro, icone: 'alert', rotulo: 'Atrasada' },
   hoje: { cor: cores.primaria, fundo: cores.primariaClara, icone: 'today', rotulo: 'Hoje' },
-  futura: { cor: cores.textoSuave, fundo: '#F1F2F8', icone: null, rotulo: '' },
+  futura: { cor: cores.textoSuave, fundo: cores.futura, icone: null, rotulo: '' },
 };
 
 /** Linha do tempo das 3 revisões do conteúdo. */
@@ -285,7 +285,7 @@ export default function MateriaDetalhe() {
               </View>
             ) : form.id ? (
               <View style={[styles.previa, { backgroundColor: cores.alertaClaro }]}>
-                <Text style={[styles.previaTitulo, { color: '#92400E', marginBottom: 0 }]}>
+                <Text style={[styles.previaTitulo, { color: cores.avisoTexto, marginBottom: 0 }]}>
                   Se você mudar a data, as revisões ainda pendentes são reagendadas. As já feitas continuam no histórico.
                 </Text>
               </View>
@@ -303,7 +303,7 @@ export default function MateriaDetalhe() {
 
 const styles = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, borderRadius: raio.lg, padding: espaco.xl, marginBottom: espaco.lg },
-  topoTitulo: { fontSize: 24, fontWeight: '800', color: cores.branco, letterSpacing: -0.4 },
+  topoTitulo: { fontSize: 24, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.4 },
   topoInfo: { color: 'rgba(255,255,255,0.88)', marginTop: 4, fontWeight: '600' },
   linha: { flexDirection: 'row', alignItems: 'center', gap: espaco.xs },
   titulo: { flex: 1, fontSize: 17, fontWeight: '700', color: cores.texto },

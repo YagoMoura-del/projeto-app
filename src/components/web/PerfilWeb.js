@@ -7,7 +7,8 @@ import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-nati
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { XP_POR_NIVEL } from '@/lib/metricas';
-import { BotaoWeb, DISPLAY, Folha, Pagina, Secao, Topo, web } from './base';
+import { BotaoWeb, DISPLAY, Folha, Pagina, Secao, Segmentos, Topo, web } from './base';
+import { useTema } from '@/lib/tema';
 
 function Linha({ titulo, descricao, children, ultima }) {
   return (
@@ -28,7 +29,7 @@ function Interruptor({ valor, aoMudar, rotulo, desabilitado }) {
       onValueChange={aoMudar}
       disabled={desabilitado}
       accessibilityLabel={rotulo}
-      trackColor={{ true: web.indigo, false: '#D6D2EE' }}
+      trackColor={{ true: web.indigo, false: web.desligado }}
       thumbColor="#fff"
       activeThumbColor="#fff"
     />
@@ -40,6 +41,7 @@ export default function PerfilWeb({
   avisos, aoMudarAvisos, som, aoMudarSom, testarSom,
   aoSair, aoExportar, aoExcluirConta,
 }) {
+  const tema = useTema();
   const conquistas = m?.conquistas ?? [];
   const desbloqueadas = conquistas.filter((c) => c.ok).length;
   const faltam = XP_POR_NIVEL - Math.round((m?.progressoNivel ?? 0) * XP_POR_NIVEL);
@@ -91,8 +93,8 @@ export default function PerfilWeb({
               <View style={st.conquistas}>
                 {conquistas.map((c) => (
                   <View key={c.id} style={[st.conquista, !c.ok && { opacity: 0.55 }]}>
-                    <View style={[st.medalha, { backgroundColor: c.ok ? `${c.cor}22` : '#F0EEF8' }]}>
-                      <Ionicons name={c.ok ? c.icone : 'lock-closed'} size={20} color={c.ok ? c.cor : '#A9A4C8'} />
+                    <View style={[st.medalha, { backgroundColor: c.ok ? `${c.cor}22` : web.bloqueado }]}>
+                      <Ionicons name={c.ok ? c.icone : 'lock-closed'} size={20} color={c.ok ? c.cor : web.bloqueadoIcone} />
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={st.conquistaTitulo}>{c.titulo}</Text>
@@ -118,8 +120,17 @@ export default function PerfilWeb({
                 </Pressable>
                 <Interruptor valor={som} aoMudar={aoMudarSom} rotulo="Som do Pomodoro" />
               </Linha>
-              <Linha titulo="Modo escuro" descricao="Ainda não disponível." ultima>
-                <Interruptor valor={false} aoMudar={() => {}} rotulo="Modo escuro" desabilitado />
+              <Linha titulo="Aparência" descricao="No modo Sistema, o site acompanha o tema claro ou escuro do seu computador." ultima>
+                <Segmentos
+                  rotulo="Aparência"
+                  valor={tema.preferencia}
+                  aoMudar={tema.definir}
+                  opcoes={[
+                    { valor: 'sistema', rotulo: 'Sistema' },
+                    { valor: 'claro', rotulo: 'Claro' },
+                    { valor: 'escuro', rotulo: 'Escuro' },
+                  ]}
+                />
               </Linha>
             </Folha>
           </Secao>
@@ -154,15 +165,15 @@ const st = StyleSheet.create({
   linhaTitulo: { fontSize: 15, fontWeight: '700', color: web.tinta },
   linhaDescricao: { fontSize: 14, color: web.tintaSuave, marginTop: 2, lineHeight: 19 },
   avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: web.indigo, alignItems: 'center', justifyContent: 'center' },
-  avatarTexto: { fontFamily: DISPLAY, color: '#fff', fontSize: 22, fontWeight: '700' },
+  avatarTexto: { fontFamily: DISPLAY, color: web.sobreIndigo, fontSize: 22, fontWeight: '700' },
   rotuloCampo: { fontSize: 13, fontWeight: '700', color: web.tintaFraca, marginBottom: 4 },
   campoLinha: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   campo: { flex: 1, height: 40, borderWidth: 1, borderColor: web.linhaForte, borderRadius: 8, paddingHorizontal: 12, fontSize: 16, color: web.tinta, outlineColor: web.indigo },
   nota: { fontSize: 14, color: web.tintaSuave },
   notaPequena: { fontSize: 13, color: web.tintaFraca, marginTop: 8 },
   nivel: { fontFamily: DISPLAY, fontSize: 30, fontWeight: '700', color: web.tinta, letterSpacing: -0.5 },
-  trilho: { height: 8, borderRadius: 4, backgroundColor: '#ECEAF5', overflow: 'hidden', marginTop: 12 },
-  trilhoValor: { height: 8, borderRadius: 4, backgroundColor: '#F2A93B' },
+  trilho: { height: 8, borderRadius: 4, backgroundColor: web.trilho, overflow: 'hidden', marginTop: 12 },
+  trilhoValor: { height: 8, borderRadius: 4, backgroundColor: web.destaque },
   conquistas: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 22, rowGap: 18 },
   conquista: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 12 },
   medalha: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },

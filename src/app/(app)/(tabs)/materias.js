@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: espaco.lg,
     borderWidth: 1,
-    borderColor: '#EEEBFB',
+    borderColor: cores.bordaSuave,
     shadowColor: '#3B2BB3',
     shadowOpacity: 0.06,
     shadowRadius: 10,

@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
   tempo: { fontSize: 64, fontWeight: '800', letterSpacing: -2, color: cores.texto, fontVariant: ['tabular-nums'] },
   estado: { fontSize: 15, color: cores.textoSecundario, marginTop: 2, fontWeight: '600' },
   ciclos: { flexDirection: 'row', gap: 8, marginTop: espaco.lg },
-  cicloPonto: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#E0DCF7' },
+  cicloPonto: { width: 10, height: 10, borderRadius: 5, backgroundColor: cores.lavanda },
   aviso: { textAlign: 'center', color: cores.alerta, fontWeight: '600', marginTop: espaco.md, fontSize: 13 },
   linhaDesktop: { flexDirection: 'row', gap: espaco.xl, alignItems: 'flex-start' },
   tituloCartao: { fontSize: 18, fontWeight: '800', color: cores.texto },

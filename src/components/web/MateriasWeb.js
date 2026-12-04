@@ -18,7 +18,7 @@ function Linha({ m, aoExcluir, ultima }) {
       onPress={abrir}
       accessibilityRole="link"
       accessibilityLabel={`Abrir ${m.nome}`}
-      style={({ hovered }) => [st.linha, !ultima && st.divisor, hovered && { backgroundColor: '#FAF9FE' }]}
+      style={({ hovered }) => [st.linha, !ultima && st.divisor, hovered && { backgroundColor: web.hover }]}
     >
       <View style={[st.colNome, { flexDirection: 'row', alignItems: 'center', gap: 14 }]}>
         <View style={[st.cor, { backgroundColor: m.cor_hex }]} />
@@ -121,7 +121,7 @@ const st = StyleSheet.create({
   nome: { fontFamily: DISPLAY, fontSize: 18, fontWeight: '700', color: web.tinta, letterSpacing: -0.2 },
   texto: { fontSize: 15, color: web.tinta },
   textoFraco: { fontSize: 14, color: web.tintaFraca, fontWeight: '400' },
-  trilho: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#ECEAF5', overflow: 'hidden' },
+  trilho: { flex: 1, height: 6, borderRadius: 3, backgroundColor: web.trilho, overflow: 'hidden' },
   valor: { height: 6, borderRadius: 3 },
   pct: { fontSize: 13, color: web.tintaSuave, width: 40 },
   vazio: { padding: 32 },

@@ -34,9 +34,9 @@ export function IconeLogo({ tamanho = 48, cor = cores.primaria, corDetalhe = cor
  * claro: true para usar sobre fundo escuro (menu lateral)
  */
 export default function Logo({ variante = 'horizontal', tamanho = 36, claro = false, tamanhoTexto }) {
-  const corMarca = claro ? cores.branco : cores.primaria;
+  const corMarca = claro ? '#FFFFFF' : cores.primaria;
   const corDetalhe = claro ? cores.menu : cores.branco;
-  const corTexto = claro ? cores.branco : cores.texto;
+  const corTexto = claro ? '#FFFFFF' : cores.texto;
   const vertical = variante === 'vertical';
   return (
     <View style={[styles.base, vertical ? styles.vertical : styles.horizontal]}>

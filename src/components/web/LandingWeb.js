@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Logo from '@/components/Logo';
 import CurvaMemoria from './CurvaMemoria';
 import { BotaoWeb, DISPLAY, entrada, web } from './base';
+import { useTema } from '@/lib/tema';
 
 const PASSOS = [
   ['Registre o que estudou', 'Escolha a matéria, escreva o tópico e a data. Leva menos de um minuto.'],
@@ -26,6 +27,7 @@ const RECURSOS = [
 ];
 
 export default function LandingWeb() {
+  const tema = useTema();
   const { width } = useWindowDimensions();
   const rolagem = useRef(null);
   const posicoes = useRef({});
@@ -47,6 +49,14 @@ export default function LandingWeb() {
               </Pressable>
             ))}
           </View>
+          <Pressable
+            onPress={tema.alternar}
+            accessibilityRole="button"
+            accessibilityLabel={tema.escuro ? 'Usar tema claro' : 'Usar tema escuro'}
+            style={({ hovered }) => [st.botaoTema, hovered && { backgroundColor: web.indigoNevoa }]}
+          >
+            <Ionicons name={tema.escuro ? 'sunny-outline' : 'moon-outline'} size={19} color={web.tintaSuave} />
+          </Pressable>
           <BotaoWeb titulo="Entrar" variante="sutil" onPress={() => router.push('/login')} />
           <BotaoWeb titulo="Criar conta" onPress={() => router.push('/cadastro')} />
         </View>
@@ -70,7 +80,7 @@ export default function LandingWeb() {
                 <Text style={st.legendaTexto}>com revisões</Text>
               </View>
               <View style={st.legendaItem}>
-                <View style={[st.legendaLinha, { backgroundColor: '#C9C4E0' }]} />
+                <View style={[st.legendaLinha, { backgroundColor: web.curvaSem }]} />
                 <Text style={st.legendaTexto}>sem revisão</Text>
               </View>
             </View>
@@ -120,6 +130,7 @@ export default function LandingWeb() {
 
 const LARGURA = 1200;
 const st = StyleSheet.create({
+  botaoTema: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   faixa: { paddingHorizontal: 56, paddingTop: 24, paddingBottom: 72, backgroundColor: web.papel, borderBottomWidth: 1, borderBottomColor: web.linha },
   nav: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: LARGURA, width: '100%', alignSelf: 'center' },
   navLinks: { flexDirection: 'row', gap: 28, marginLeft: 40, flex: 1 },

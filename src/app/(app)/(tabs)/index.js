@@ -54,7 +54,7 @@ function ItemFila({ revisao, hoje, onPress }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${revisao.conteudo?.titulo}, ${materia?.nome}`}
-      style={({ hovered, pressed }) => [styles.item, hovered && { backgroundColor: '#FAF9FF' }, pressed && { opacity: 0.85 }]}
+      style={({ hovered, pressed }) => [styles.item, hovered && { backgroundColor: cores.hover }, pressed && { opacity: 0.85 }]}
     >
       <View style={[styles.itemBarra, { backgroundColor: materia?.cor_hex || cores.primaria }]} />
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   cartaoFila: {},
   chips: { gap: espaco.sm, paddingBottom: espaco.md },
   listaCartao: { padding: 0, overflow: 'hidden' },
-  separador: { height: 1, backgroundColor: '#F0EEFB', marginHorizontal: espaco.lg },
+  separador: { height: 1, backgroundColor: cores.separador, marginHorizontal: espaco.lg },
   item: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, paddingVertical: 14, paddingHorizontal: espaco.lg },
   itemBarra: { width: 5, height: 38, borderRadius: 3 },
   itemTitulo: { fontSize: 16, fontWeight: '700', color: cores.texto },

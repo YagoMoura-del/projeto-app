@@ -48,7 +48,7 @@ export default function ConfirmacaoHost() {
 }
 
 const styles = StyleSheet.create({
-  fundo: { flex: 1, backgroundColor: 'rgba(28,22,80,0.45)', alignItems: 'center', justifyContent: 'center', padding: espaco.lg },
+  fundo: { flex: 1, backgroundColor: cores.veu, alignItems: 'center', justifyContent: 'center', padding: espaco.lg },
   caixa: { width: '100%', maxWidth: 420, backgroundColor: cores.superficie, borderRadius: raio.xl, padding: espaco.xl, alignItems: 'center' },
   icone: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', marginBottom: espaco.md },
   titulo: { fontSize: 19, fontWeight: '800', color: cores.texto, textAlign: 'center' },

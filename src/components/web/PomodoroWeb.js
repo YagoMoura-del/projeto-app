@@ -57,7 +57,7 @@ function EscolhaTopico() {
                 accessibilityRole="radio"
                 accessibilityLabel={c.titulo}
                 accessibilityState={{ checked: ativo }}
-                style={({ hovered }) => [st.opcao, hovered && { backgroundColor: '#F7F6FC' }, ativo && { backgroundColor: web.indigoNevoa }]}
+                style={({ hovered }) => [st.opcao, hovered && { backgroundColor: web.hoverSuave }, ativo && { backgroundColor: web.indigoNevoa }]}
               >
                 <View style={[st.radio, ativo && { borderColor: web.indigo }]}>{ativo ? <View style={st.radioPonto} /> : null}</View>
                 <Text style={[st.opcaoTexto, ativo && { color: web.indigo, fontWeight: '700' }]} numberOfLines={1}>{c.titulo}</Text>
@@ -106,7 +106,7 @@ export default function PomodoroWeb({ aoConfigurar }) {
     : rodando
       ? emFoco ? 'Focando' : 'Descansando'
       : p.status === 'pausado' ? 'Pausado' : emFoco ? 'Pronto para começar' : 'Hora da pausa';
-  const corModo = emFoco ? web.indigo : '#0F9F8A';
+  const corModo = emFoco ? web.indigo : web.pausa;
 
   return (
     <Pagina>
@@ -162,7 +162,7 @@ export default function PomodoroWeb({ aoConfigurar }) {
           </View>
           {emFoco && !p.conteudo ? (
             <View style={st.aviso}>
-              <Ionicons name="information-circle-outline" size={18} color="#A15C07" />
+              <Ionicons name="information-circle-outline" size={18} color={web.avisoIcone} />
               <Text style={st.avisoTexto}>Escolha um tópico ao lado para que este foco conte no seu histórico.</Text>
             </View>
           ) : null}
@@ -188,14 +188,14 @@ const st = StyleSheet.create({
   relogio: { flex: 1, minWidth: 0, paddingVertical: 36, paddingHorizontal: 40, alignItems: 'center' },
   estado: { fontSize: 17, fontWeight: '700' },
   tempo: { fontFamily: DISPLAY, fontSize: 150, lineHeight: 160, fontWeight: '700', color: web.tinta, letterSpacing: -3, marginTop: 4, fontVariant: ['tabular-nums'] },
-  trilho: { width: '100%', maxWidth: 520, height: 8, borderRadius: 4, backgroundColor: '#ECEAF5', overflow: 'hidden', marginTop: 10 },
+  trilho: { width: '100%', maxWidth: 520, height: 8, borderRadius: 4, backgroundColor: web.trilho, overflow: 'hidden', marginTop: 10 },
   trilhoValor: { height: 8, borderRadius: 4 },
   ciclos: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 22 },
   ciclo: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: web.linhaForte },
   ciclosTexto: { fontSize: 14, color: web.tintaSuave, marginLeft: 6 },
   controles: { flexDirection: 'row', gap: 12, marginTop: 34 },
-  aviso: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 26, backgroundColor: '#FFF4E2', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10 },
-  avisoTexto: { fontSize: 14, color: '#7A4505' },
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 26, backgroundColor: web.avisoFundo, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10 },
+  avisoTexto: { fontSize: 14, color: web.avisoTexto },
   lateral: { width: 380 },
   grupo: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingTop: 8, paddingBottom: 4 },
   grupoCor: { width: 10, height: 10, borderRadius: 3 },

@@ -166,7 +166,7 @@ const VARIANTES = {
   secundario: { fundo: cores.primariaClara, texto: cores.primaria, borda: cores.primariaClara },
   contorno: { fundo: cores.superficie, texto: cores.primaria, borda: cores.lavandaForte },
   neutro: { fundo: cores.superficie, texto: cores.texto, borda: cores.borda },
-  perigo: { fundo: '#FFF5F6', texto: cores.perigo, borda: '#F6B9C3' },
+  perigo: { fundo: cores.perigoFundo, texto: cores.perigo, borda: cores.perigoBorda },
   fantasma: { fundo: 'transparent', texto: cores.primaria, borda: 'transparent' },
 };
 
@@ -185,7 +185,7 @@ export function Botao({
 }) {
   const v = VARIANTES[variante];
   const inativo = desabilitado || carregando;
-  const corTexto = corFundo ? cores.branco : v.texto;
+  const corTexto = corFundo ? '#FFFFFF' : v.texto;
   return (
     <Pressable
       onPress={onPress}
@@ -340,9 +340,9 @@ export function LinhaInterruptor({ icone, titulo, descricao, valor, aoMudar, des
         value={valor}
         onValueChange={aoMudar}
         disabled={desabilitado || travado}
-        trackColor={{ true: cores.primaria, false: '#D6D2EE' }}
-        thumbColor={cores.branco}
-        activeThumbColor={cores.branco}
+        trackColor={{ true: cores.primaria, false: cores.desligado }}
+        thumbColor="#FFFFFF"
+        activeThumbColor="#FFFFFF"
         accessibilityLabel={titulo}
       />
     </View>
@@ -404,7 +404,7 @@ export function Selo({ texto, cor = cores.textoSecundario, fundo = cores.fundo, 
   );
 }
 
-export function BarraProgresso({ valor, cor = cores.primaria, altura = 8, fundo = '#ECE9FB' }) {
+export function BarraProgresso({ valor, cor = cores.primaria, altura = 8, fundo = cores.trilho }) {
   const pct = Math.max(0, Math.min(1, valor || 0));
   return (
     <View
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
     borderRadius: raio.lg,
     padding: espaco.lg,
     borderWidth: 1,
-    borderColor: '#EEEBFB',
+    borderColor: cores.bordaSuave,
     ...sombra,
   },
   cartaoHover: { borderColor: cores.lavandaForte },
@@ -725,7 +725,7 @@ const styles = StyleSheet.create({
   indicadorValor: { fontSize: 28, fontWeight: '800', color: cores.texto, letterSpacing: -0.8 },
   indicadorUnidade: { fontSize: 16, fontWeight: '700', letterSpacing: 0 },
   miniBarras: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
-  dica: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, backgroundColor: cores.dica, borderRadius: raio.lg, padding: espaco.lg, borderWidth: 1, borderColor: '#FBE3C9' },
+  dica: { flexDirection: 'row', alignItems: 'center', gap: espaco.md, backgroundColor: cores.dica, borderRadius: raio.lg, padding: espaco.lg, borderWidth: 1, borderColor: cores.dicaBorda },
   dicaTexto: { flex: 1, fontSize: 14, color: cores.texto, fontWeight: '600', lineHeight: 20 },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: espaco.xl, minHeight: 260 },
   vazioIcone: { width: 70, height: 70, borderRadius: 35, backgroundColor: cores.primariaClara, alignItems: 'center', justifyContent: 'center', marginBottom: espaco.lg },
@@ -749,7 +749,7 @@ const styles = StyleSheet.create({
   },
   segmentoTexto: { fontWeight: '700', color: cores.textoSecundario },
   pontinho: { width: 8, height: 8, borderRadius: 4 },
-  modalFundo: { flex: 1, backgroundColor: 'rgba(28,22,80,0.45)', alignItems: 'center' },
+  modalFundo: { flex: 1, backgroundColor: cores.veu, alignItems: 'center' },
   modalCaixa: { width: '100%', maxHeight: '90%', backgroundColor: cores.superficie, padding: espaco.xl },
   modalDesktop: { maxWidth: 520, borderRadius: raio.xl },
   modalCelular: { borderTopLeftRadius: raio.xl, borderTopRightRadius: raio.xl, paddingBottom: 40, paddingTop: espaco.md },

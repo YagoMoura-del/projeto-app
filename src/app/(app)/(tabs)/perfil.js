@@ -31,6 +31,7 @@ import { useDados } from '@/hooks/useDados';
 import { confirmar } from '@/lib/confirmar';
 import { hojeISO } from '@/lib/datas';
 import { mensagemDeErro } from '@/lib/erros';
+import { useTema } from '@/lib/tema';
 import { XP_POR_NIVEL } from '@/lib/metricas';
 import { excluirMinhaConta, exportarMeusDados } from '@/services/conta';
 import { carregarDashboard } from '@/services/dashboard';
@@ -56,10 +57,10 @@ function Medalha({ conquista, tamanho = 52 }) {
       <View
         style={[
           styles.medalha,
-          { width: tamanho, height: tamanho, borderRadius: tamanho / 2, backgroundColor: conquista.ok ? `${conquista.cor}22` : '#F0EEF8' },
+          { width: tamanho, height: tamanho, borderRadius: tamanho / 2, backgroundColor: conquista.ok ? `${conquista.cor}22` : cores.bloqueado },
         ]}
       >
-        <Ionicons name={conquista.ok ? conquista.icone : 'lock-closed'} size={tamanho * 0.5} color={conquista.ok ? conquista.cor : '#B8B4D3'} />
+        <Ionicons name={conquista.ok ? conquista.icone : 'lock-closed'} size={tamanho * 0.5} color={conquista.ok ? conquista.cor : cores.bloqueadoIcone} />
       </View>
     </View>
   );
@@ -139,11 +140,19 @@ export default function Perfil() {
 
   const conquistas = m?.conquistas ?? [];
   const desbloqueadas = conquistas.filter((c) => c.ok).length;
+  const tema = useTema();
 
   const configuracoes = (
     <View>
       <LinhaInterruptor icone="notifications-outline" titulo="Notificações" descricao="Aviso de revisões atrasadas no painel" valor={avisos} aoMudar={(v) => definir('avisos', v)} />
-      <LinhaInterruptor icone="moon-outline" titulo="Modo escuro" descricao="Em breve" valor={false} desabilitado aoMudar={() => {}} />
+      <LinhaInterruptor
+        icone="moon-outline"
+        titulo="Modo escuro"
+        descricao={tema.disponivel ? 'Deixa o site com fundo escuro' : 'Disponível na versão web'}
+        valor={tema.escuro}
+        desabilitado={!tema.disponivel}
+        aoMudar={(v) => tema.definir(v ? 'escuro' : 'claro')}
+      />
       <LinhaInterruptor icone="volume-high-outline" titulo="Som de notificações" descricao="Alerta ao fim de cada ciclo do Pomodoro" valor={somAtivo} aoMudar={setSomAtivo} />
     </View>
   );
@@ -186,8 +195,29 @@ export default function Perfil() {
         {privacidade}
       </Folha>
       <Folha visivel={folha === 'tema'} aoFechar={() => setFolha(null)} titulo="Tema do app">
-        <LinhaMenu icone="sunny" titulo="Claro" valor="Ativo" onPress={() => setFolha(null)} />
-        <LinhaInterruptor icone="moon-outline" titulo="Escuro" descricao="Em breve" valor={false} desabilitado aoMudar={() => {}} />
+        {tema.disponivel ? (
+          [
+            ['sistema', 'phone-portrait-outline', 'Igual ao aparelho'],
+            ['claro', 'sunny-outline', 'Claro'],
+            ['escuro', 'moon-outline', 'Escuro'],
+          ].map(([valor, icone, titulo]) => (
+            <LinhaMenu
+              key={valor}
+              icone={icone}
+              titulo={titulo}
+              valor={tema.preferencia === valor ? 'Ativo' : undefined}
+              onPress={() => {
+                tema.definir(valor);
+                setFolha(null);
+              }}
+            />
+          ))
+        ) : (
+          <>
+            <LinhaMenu icone="sunny" titulo="Claro" valor="Ativo" onPress={() => setFolha(null)} />
+            <LinhaInterruptor icone="moon-outline" titulo="Escuro" descricao="Disponível na versão web" valor={false} desabilitado aoMudar={() => {}} />
+          </>
+        )}
       </Folha>
       <Folha visivel={folha === 'sobre'} aoFechar={() => setFolha(null)} titulo="Sobre o RevisãoTech">
         <View style={{ alignItems: 'center', marginBottom: espaco.lg }}>
@@ -259,7 +289,12 @@ export default function Perfil() {
       <Cartao style={styles.menu}>
         <LinhaMenu icone="trophy" corIcone="#F5A623" titulo="Minhas conquistas" valor={`${desbloqueadas}/${conquistas.length}`} onPress={() => setFolha('conquistas')} />
         <LinhaMenu icone="settings" titulo="Configurações" onPress={() => setFolha('config')} />
-        <LinhaMenu icone="contrast" titulo="Tema do app" valor="Claro" onPress={() => setFolha('tema')} />
+        <LinhaMenu
+          icone="contrast"
+          titulo="Tema do app"
+          valor={{ sistema: 'Igual ao aparelho', claro: 'Claro', escuro: 'Escuro' }[tema.disponivel ? tema.preferencia : 'claro']}
+          onPress={() => setFolha('tema')}
+        />
         <LinhaMenu icone="information-circle" titulo="Sobre o RevisãoTech" onPress={() => setFolha('sobre')} />
       </Cartao>
       <Botao titulo="Sair da conta" icone="log-out-outline" variante="perigo" onPress={aoSair} carregando={ocupado === 'sair'} style={{ marginTop: espaco.xl }} />
